@@ -1,0 +1,472 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Anagram — Healify</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --lavender:       #E6E6FA;
+      --lavender-mid:   #C8C8F0;
+      --baby-blue:      #D6EAF8;
+      --mint:           #D5F5E3;
+      --surface:        #F8F7FF;
+      --card:           rgba(255,255,255,0.90);
+      --text-primary:   #2C2C3E;
+      --text-secondary: #6B6B8A;
+      --text-muted:     #9999B5;
+      --accent-purple:  #8B7FD4;
+      --accent-blue:    #4A90D9;
+      --accent-green:   #52B788;
+      --accent-rose:    #F4A3B5;
+      --shadow-soft:    0 4px 28px rgba(139,127,212,0.09), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-hover:   0 14px 44px rgba(139,127,212,0.16), 0 2px 8px rgba(0,0,0,0.06);
+      --radius-xl:      26px;
+      --radius-lg:      20px;
+      --radius-md:      14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--text-primary);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Background orbs ── */
+    .mc-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .mc-orb  { position: absolute; border-radius: 50%; filter: blur(80px); }
+    .mc-orb-1 { width: 480px; height: 480px; background: var(--lavender);  opacity:.45; top: -100px; left: -80px; }
+    .mc-orb-2 { width: 360px; height: 360px; background: var(--baby-blue); opacity:.40; top: 45%;  right: -90px; }
+    .mc-orb-3 { width: 300px; height: 300px; background: var(--mint);      opacity:.38; bottom: -60px; left: 38%; }
+    .mc-orb-4 { width: 200px; height: 200px; background: #fce4ec;           opacity:.28; top: 22%;  left: 46%; }
+
+    /* ── Page wrapper ── */
+    .mc-page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 48px 24px 72px;
+    }
+
+    /* ── Card ── */
+    .mc-card {
+      background: var(--card);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255,255,255,0.82);
+      box-shadow: var(--shadow-soft);
+      width: 100%; max-width: 680px;
+      overflow: hidden;
+      animation: mcFadeUp .55s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes mcFadeUp {
+      from { opacity:0; transform: translateY(22px) scale(.98); }
+      to   { opacity:1; transform: translateY(0)   scale(1);   }
+    }
+
+    /* ── Top gradient bar ── */
+    .mc-bar {
+      height: 5px;
+      background: linear-gradient(90deg, #8B7FD4 0%, #A89FE8 38%, #4A90D9 72%, #7BCED4 100%);
+    }
+
+    /* ── Header ── */
+    .mc-header {
+      padding: 30px 40px 24px;
+      border-bottom: 1px solid rgba(139,127,212,0.09);
+      display: flex; align-items: center; gap: 18px;
+    }
+    .mc-hicon {
+      width: 52px; height: 52px; flex-shrink: 0; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(139,127,212,0.18), rgba(139,127,212,0.07));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem;
+      box-shadow: 0 2px 10px rgba(139,127,212,0.14);
+    }
+    .mc-htitle {
+      font-family: 'Fraunces', serif; font-weight: 400; font-size: 1.45rem;
+      color: var(--text-primary); letter-spacing: -0.3px; line-height: 1.2;
+    }
+    .mc-hsub { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Breadcrumb ── */
+    .mc-crumb {
+      display: flex; align-items: center; gap: 6px;
+      padding: 13px 40px;
+      font-size: 0.74rem; color: var(--text-muted);
+      border-bottom: 1px solid rgba(139,127,212,0.06);
+    }
+    .mc-crumb a { color: var(--accent-purple); text-decoration: none; font-weight: 500; }
+    .mc-crumb a:hover { text-decoration: underline; }
+    .mc-crumb-sep { font-size: 0.62rem; opacity: .5; }
+
+    /* ── Body ── */
+    .mc-body { padding: 36px 40px 40px; }
+
+    /* ── Field ── */
+    .mc-field { margin-bottom: 26px; animation: mcFadeUp .5s ease both; }
+    .mc-field:nth-child(1) { animation-delay:.07s; }
+    .mc-field:nth-child(2) { animation-delay:.13s; }
+    .mc-field:nth-child(3) { animation-delay:.19s; }
+
+    .mc-label-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .mc-label { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
+    .mc-badge {
+      font-size: 0.67rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 20px;
+      background: rgba(139,127,212,0.1); color: var(--accent-purple);
+    }
+    .mc-badge.blue  { background: rgba(74,144,217,0.12); color: var(--accent-blue); }
+    .mc-badge.green { background: rgba(82,183,136,0.12); color: var(--accent-green); }
+
+    .mc-input-wrap { position: relative; }
+    .mc-iico {
+      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+      font-size: .95rem; pointer-events: none; color: var(--text-muted);
+      transition: color .2s;
+    }
+    .mc-input-wrap:focus-within .mc-iico { color: var(--accent-purple); }
+
+    .mc-input {
+      width: 100%;
+      padding: 13px 16px 13px 43px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      color: var(--text-primary);
+      background: rgba(246,245,255,0.7);
+      border: 1.5px solid rgba(139,127,212,0.16);
+      border-radius: var(--radius-md);
+      outline: none; transition: all .22s;
+    }
+    .mc-input::placeholder { color: var(--text-muted); font-weight: 300; }
+    .mc-input:hover { border-color: rgba(139,127,212,0.30); background: rgba(246,245,255,0.9); }
+    .mc-input:focus { border-color: var(--accent-purple); background: #fff; box-shadow: 0 0 0 4px rgba(139,127,212,0.12); }
+    .mc-input.mono { letter-spacing: 2.5px; font-weight: 600; }
+
+    .mc-hint {
+      font-size: 0.72rem; color: var(--text-muted);
+      margin-top: 6px; padding-left: 2px;
+      display: flex; align-items: center; gap: 4px;
+      transition: color .2s;
+    }
+    .mc-hint::before { content: '↳'; }
+
+    /* ── Live preview strip ── */
+    .mc-preview {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px; margin-bottom: 28px;
+      background: linear-gradient(120deg, rgba(230,230,250,0.35), rgba(214,234,248,0.25));
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255,255,255,0.7);
+      animation: mcFadeUp .5s ease .25s both;
+    }
+    .mc-prev-lbl { font-size: 0.73rem; color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+    .mc-prev-arrow { font-size: 0.85rem; color: var(--text-muted); }
+    .mc-prev-chip {
+      font-size: 0.82rem; font-weight: 700; letter-spacing: 2px;
+      padding: 4px 14px; border-radius: 20px; font-family: 'DM Sans', monospace;
+      min-width: 72px; text-align: center; transition: all .25s;
+      background: rgba(139,127,212,0.1); color: var(--accent-purple);
+    }
+    .mc-prev-chip.shuf { background: rgba(74,144,217,0.1); color: var(--accent-blue); }
+    .mc-prev-lvl { font-size: 0.72rem; color: var(--text-muted); margin-left: auto; }
+
+    /* ── Level pills ── */
+    .mc-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mc-pill {
+      padding: 9px 20px; border-radius: 12px; font-size: 0.82rem; font-weight: 600;
+      border: 1.5px solid rgba(139,127,212,0.16); cursor: pointer;
+      background: rgba(246,245,255,0.7); color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif; transition: all .18s;
+    }
+    .mc-pill:hover { border-color: var(--accent-purple); color: var(--accent-purple); background: rgba(139,127,212,0.06); }
+    .mc-pill.sel   { color: #fff; border-color: transparent; }
+    .mc-pill.easy.sel   { background: linear-gradient(135deg,#52B788,#7BD4AA); box-shadow: 0 4px 14px rgba(82,183,136,0.32); }
+    .mc-pill.medium.sel { background: linear-gradient(135deg,#F5C06F,#F0A84A); box-shadow: 0 4px 14px rgba(245,192,111,0.35); }
+    .mc-pill.hard.sel   { background: linear-gradient(135deg,#F4A3B5,#E07890); box-shadow: 0 4px 14px rgba(244,163,181,0.35); }
+    .mc-pill.expert.sel { background: linear-gradient(135deg,#8B7FD4,#A89FE8); box-shadow: 0 4px 14px rgba(139,127,212,0.35); }
+
+    /* ── Divider ── */
+    .mc-div {
+      height: 1px; margin: 28px 0;
+      background: linear-gradient(90deg, transparent, rgba(139,127,212,0.12), transparent);
+    }
+
+    /* ── Actions ── */
+    .mc-actions { display: flex; gap: 12px; animation: mcFadeUp .5s ease .30s both; }
+
+    .mc-btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: var(--radius-md); border: none; cursor: pointer;
+      background: linear-gradient(135deg, #8B7FD4 0%, #A89FE8 55%, #4A90D9 100%);
+      color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(139,127,212,0.35); transition: all .22s; position: relative; overflow: hidden;
+    }
+    .mc-btn-primary::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); opacity:0; transition:opacity .2s; }
+    .mc-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(139,127,212,0.42); }
+    .mc-btn-primary:hover::after { opacity:1; }
+    .mc-btn-primary:active { transform: translateY(0); }
+
+    .mc-btn-ghost {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 14px 24px; border-radius: var(--radius-md);
+      background: rgba(230,230,250,0.5); color: var(--text-secondary);
+      border: 1.5px solid rgba(139,127,212,0.16); cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; transition: all .2s;
+    }
+    .mc-btn-ghost:hover { background: rgba(230,230,250,0.9); color: var(--text-primary); border-color: rgba(139,127,212,0.3); }
+
+    /* ── Tips ── */
+    .mc-tip {
+      margin-top: 20px; padding: 15px 18px; border-radius: var(--radius-md);
+      background: linear-gradient(120deg, rgba(213,245,227,0.35), rgba(169,223,191,0.18));
+      border: 1px solid rgba(82,183,136,0.18);
+      display: flex; gap: 11px; align-items: flex-start;
+      animation: mcFadeUp .5s ease .36s both;
+    }
+    .mc-tip-icon { font-size: 1.05rem; flex-shrink: 0; margin-top: 1px; }
+    .mc-tip-txt  { font-size: 0.77rem; color: #3A7A5A; line-height: 1.55; }
+    .mc-tip-txt strong { font-weight: 600; }
+
+    .req { color: var(--accent-rose); margin-left: 2px; }
+    #levelHidden { display: none; }
+  </style>
+</head>
+
+<body>
+  <div class="mc-orbs">
+    <div class="mc-orb mc-orb-1"></div>
+    <div class="mc-orb mc-orb-2"></div>
+    <div class="mc-orb mc-orb-3"></div>
+    <div class="mc-orb mc-orb-4"></div>
+  </div>
+
+  <div class="mc-page">
+    <div class="mc-card">
+
+      <div class="mc-bar"></div>
+
+      <!-- Header -->
+      <div class="mc-header">
+        <div class="mc-hicon">🔤</div>
+        <div>
+          <div class="mc-htitle">Add Anagram</div>
+          <div class="mc-hsub">Create a new word puzzle for cognitive wellness exercises</div>
+        </div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="mc-crumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="mc-crumb-sep">›</span>
+        <a href="/myapp/viewanagram/">Anagrams</a>
+        <span class="mc-crumb-sep">›</span>
+        <span>Add New</span>
+      </div>
+
+      <!-- Form -->
+      <div class="mc-body">
+        <form action="/myapp/anagram_post/" method="post" id="anagramForm">
+          {% csrf_token %}
+          <input type="hidden" name="level" id="levelHidden">
+
+          <!-- Text -->
+          <div class="mc-field">
+            <div class="mc-label-row">
+              <label class="mc-label" for="textInput">Original Word / Phrase <span class="req">*</span></label>
+              <span class="mc-badge">Source</span>
+            </div>
+            <div class="mc-input-wrap">
+              <span class="mc-iico">✏️</span>
+              <input type="text" id="textInput" class="mc-input" name="text"
+                     placeholder="e.g. LISTEN" autocomplete="off" required>
+            </div>
+            <div class="mc-hint">The original word or phrase the user must guess</div>
+          </div>
+
+          <!-- Shuffled -->
+          <div class="mc-field">
+            <div class="mc-label-row">
+              <label class="mc-label" for="shuffledInput">Shuffled Version <span class="req">*</span></label>
+              <span class="mc-badge blue">Scrambled</span>
+            </div>
+            <div class="mc-input-wrap">
+              <span class="mc-iico">🔀</span>
+              <input type="text" id="shuffledInput" class="mc-input mono" name="shuffled"
+                     placeholder="e.g. TINSEL" autocomplete="off" required>
+            </div>
+            <div class="mc-hint">The rearranged version shown to the user as the puzzle</div>
+          </div>
+
+          <!-- Live preview -->
+          <div class="mc-preview">
+            <span class="mc-prev-lbl">Preview</span>
+            <span class="mc-prev-chip" id="prevOrig">—</span>
+            <span class="mc-prev-arrow">⇄</span>
+            <span class="mc-prev-chip shuf" id="prevShuf">—</span>
+            <span class="mc-prev-lvl" id="prevLvl"></span>
+          </div>
+
+          <!-- Level -->
+          <div class="mc-field">
+            <div class="mc-label-row">
+              <label class="mc-label">Difficulty Level <span class="req">*</span></label>
+              <span class="mc-badge green">Cognitive Load</span>
+            </div>
+            <div class="mc-pills" id="pillsWrap">
+              <button type="button" class="mc-pill easy"   data-val="1">🌱 Easy</button>
+              <button type="button" class="mc-pill medium" data-val="2">⚡ Medium</button>
+              <button type="button" class="mc-pill hard"   data-val="3">🔥 Hard</button>
+              <button type="button" class="mc-pill expert" data-val="4">💎 Expert</button>
+            </div>
+            <div class="mc-hint" id="levelHint">Select a difficulty tier for this anagram</div>
+          </div>
+
+          <div class="mc-div"></div>
+
+          <div class="mc-actions">
+            <button type="submit" class="mc-btn-primary">
+              <span>✦</span> Save Anagram
+            </button>
+            <button type="button" class="mc-btn-ghost" onclick="resetAll()">↺ Clear Form</button>
+          </div>
+
+          <div class="mc-tip">
+            <span class="mc-tip-icon">💡</span>
+            <div class="mc-tip-txt">
+              <strong>Tip:</strong> Good anagrams use every letter from the original exactly once.
+              For mental wellness exercises, calm and positive words engage users more effectively
+              and help reduce cognitive fatigue.
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Live preview
+    const txtIn  = document.getElementById('textInput');
+    const shfIn  = document.getElementById('shuffledInput');
+    const pOrig  = document.getElementById('prevOrig');
+    const pShuf  = document.getElementById('prevShuf');
+    const pLvl   = document.getElementById('prevLvl');
+
+    txtIn.addEventListener('input', () => {
+      pOrig.textContent = txtIn.value.trim().toUpperCase() || '—';
+    });
+    shfIn.addEventListener('input', () => {
+      pShuf.textContent = shfIn.value.trim().toUpperCase() || '—';
+    });
+
+    // Level pills
+    const pills  = document.querySelectorAll('.mc-pill');
+    const hidden = document.getElementById('levelHidden');
+    const hint   = document.getElementById('levelHint');
+    const hints  = {
+      '1': '🌱 Easy — short words, great for beginners and stress-relief sessions',
+      '2': '⚡ Medium — moderate complexity, ideal for daily brain warm-ups',
+      '3': '🔥 Hard — challenging words, best for focused cognitive training',
+      '4': '💎 Expert — complex phrases, for advanced users only',
+    };
+    const lvlNames = {'1':'Easy','2':'Medium','3':'Hard','4':'Expert'};
+
+    pills.forEach(p => {
+      p.addEventListener('click', () => {
+        pills.forEach(x => x.classList.remove('sel'));
+        p.classList.add('sel');
+        const v = p.dataset.val;
+        hidden.value = v;
+        hidden.dataset.set = '1';
+        hint.textContent  = hints[v];
+        hint.style.color  = '';
+        pLvl.textContent  = '· ' + lvlNames[v];
+      });
+    });
+
+    // Validation
+    document.getElementById('anagramForm').addEventListener('submit', e => {
+      if (!hidden.dataset.set) {
+        e.preventDefault();
+        hint.textContent = '⚠️ Please select a difficulty level before saving.';
+        hint.style.color = '#C4445E';
+        document.getElementById('pillsWrap').scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    });
+
+    // Reset
+    function resetAll() {
+      document.getElementById('anagramForm').reset();
+      pills.forEach(p => p.classList.remove('sel'));
+      hidden.value = ''; hidden.removeAttribute('data-set');
+      pOrig.textContent = '—'; pShuf.textContent = '—'; pLvl.textContent = '';
+      hint.textContent  = 'Select a difficulty tier for this anagram';
+      hint.style.color  = '';
+    }
+  </script>
+</body>
+</html>
+{% endblock %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Add anagram</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{# #}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container">#}
+{#    <h2 class="mb-4">Add Anagram</h2>#}
+{#    <form action="/myapp/anagram_post/" method="post">#}
+{#        {% csrf_token %}#}
+{#      <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Enter your text</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="text" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#         <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Enter your shuffled text</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="shuffled" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#         <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Enter your level</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="level" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#      <div class="row mb-3">#}
+{#        <div class="offset-sm-4 col-sm-8">#}
+{#          <button type="submit" class="btn btn-primary">Register</button>#}
+{#        </div>#}
+{#      </div>#}
+{#    </form>#}
+{#  </div>#}
+{#  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}

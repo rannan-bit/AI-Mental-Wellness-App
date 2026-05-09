@@ -1,0 +1,942 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healify — Doctor Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage:       #7BA7A0;
+      --sage-light: #A8C8C2;
+      --sage-dark:  #4E8079;
+      --cream:      #F7F4EF;
+      --parchment:  #EDE8DF;
+      --mist:       #D6E4E2;
+      --slate:      #3D5A58;
+      --charcoal:   #2C3E3D;
+      --smoke:      #7A8F8E;
+      --white:      #FFFFFF;
+      --approve:    #5B9E7B;
+      --approve-bg: #EAF5EE;
+      --reject:     #C0695A;
+      --reject-bg:  #FAECEA;
+      --pending:    #C49A3C;
+      --radius:     14px;
+      --shadow:     0 4px 24px rgba(44,62,61,0.08);
+      --shadow-lg:  0 12px 48px rgba(44,62,61,0.13);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Page Shell ── */
+    .mc-page {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ── Header ── */
+    .mc-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      gap: 20px;
+    }
+
+    .mc-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mc-brand-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage-light));
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(78,128,121,0.28);
+    }
+
+    .mc-brand-icon svg { width: 26px; height: 26px; fill: white; }
+
+    .mc-brand-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      line-height: 1.1;
+    }
+
+    .mc-brand-text p {
+      font-size: 0.82rem;
+      color: var(--smoke);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .mc-header-meta {
+      text-align: right;
+    }
+
+    .mc-date {
+      font-size: 0.8rem;
+      color: var(--smoke);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Stat Pills ── */
+    .mc-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .mc-stat {
+      flex: 1;
+      min-width: 150px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid transparent;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .mc-stat:nth-child(1) { border-color: var(--pending);   animation-delay: 0.05s; }
+    .mc-stat:nth-child(2) { border-color: var(--approve);   animation-delay: 0.10s; }
+    .mc-stat:nth-child(3) { border-color: var(--reject);    animation-delay: 0.15s; }
+    .mc-stat:nth-child(4) { border-color: var(--sage);      animation-delay: 0.20s; }
+
+    .mc-stat::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      opacity: 0.06;
+    }
+    .mc-stat:nth-child(1)::before { background: var(--pending); }
+    .mc-stat:nth-child(2)::before { background: var(--approve); }
+    .mc-stat:nth-child(3)::before { background: var(--reject);  }
+    .mc-stat:nth-child(4)::before { background: var(--sage);    }
+
+    .mc-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+
+    .mc-stat-label {
+      font-size: 0.78rem;
+      color: var(--smoke);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* ── Card ── */
+    .mc-card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeUp 0.5s ease 0.25s both;
+    }
+
+    .mc-card-head {
+      padding: 24px 32px;
+      background: linear-gradient(135deg, var(--sage-dark) 0%, var(--sage) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .mc-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .mc-card-subtitle {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.72);
+      margin-top: 2px;
+    }
+
+    /* Search */
+    .mc-search-wrap {
+      position: relative;
+    }
+    .mc-search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: rgba(255,255,255,0.6); pointer-events: none;
+    }
+    #mcSearch {
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      color: white;
+      border-radius: 10px;
+      padding: 9px 16px 9px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      width: 240px;
+      transition: all 0.2s;
+    }
+    #mcSearch::placeholder { color: rgba(255,255,255,0.5); }
+    #mcSearch:focus { outline: none; background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.5); }
+
+    /* ── Table ── */
+    .mc-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.mc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.mc-table thead tr {
+      background: var(--parchment);
+    }
+
+    table.mc-table thead th {
+      padding: 14px 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--smoke);
+      border: none;
+      white-space: nowrap;
+    }
+
+    table.mc-table tbody tr {
+      border-bottom: 1px solid var(--parchment);
+      transition: background 0.18s;
+    }
+
+    table.mc-table tbody tr:last-child { border-bottom: none; }
+    table.mc-table tbody tr:hover { background: rgba(168,200,194,0.12); }
+
+    table.mc-table td {
+      padding: 16px 20px;
+      font-size: 0.875rem;
+      color: var(--charcoal);
+      vertical-align: middle;
+      border: none;
+    }
+
+    /* Doctor cell */
+    .mc-doc-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mc-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--mist);
+      flex-shrink: 0;
+    }
+
+    .mc-avatar-fallback {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sage-light), var(--mist));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--sage-dark);
+      flex-shrink: 0;
+    }
+
+    .mc-doc-name { font-weight: 600; color: var(--charcoal); }
+    .mc-doc-id   { font-size: 0.75rem; color: var(--smoke); margin-top: 1px; }
+
+    /* Gender badge */
+    .mc-gender {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    .mc-gender.male   { background: #E8F0FE; color: #4A6FA5; }
+    .mc-gender.female { background: #FCE8F3; color: #9B4A7A; }
+    .mc-gender.other  { background: var(--parchment); color: var(--smoke); }
+
+    /* Info chips */
+    .mc-info { color: var(--slate); font-size: 0.85rem; }
+    .mc-info small { display: block; font-size: 0.72rem; color: var(--smoke); }
+
+    /* Status badge */
+    .mc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.03em;
+    }
+    .mc-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; }
+    .mc-badge.approved { background: var(--approve-bg); color: var(--approve); }
+    .mc-badge.approved::before { background: var(--approve); }
+    .mc-badge.rejected { background: var(--reject-bg); color: var(--reject); }
+    .mc-badge.rejected::before { background: var(--reject); }
+    .mc-badge.pending  { background: #FDF5E0; color: var(--pending); animation: pulse-dot 2s ease infinite; }
+    .mc-badge.pending::before  { background: var(--pending); }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Action buttons */
+    .mc-actions { display: flex; gap: 8px; align-items: center; }
+
+    .mc-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .mc-btn-approve {
+      background: var(--approve-bg);
+      color: var(--approve);
+      border: 1.5px solid rgba(91,158,123,0.25);
+    }
+    .mc-btn-approve:hover {
+      background: var(--approve);
+      color: white;
+      box-shadow: 0 4px 14px rgba(91,158,123,0.35);
+      transform: translateY(-1px);
+    }
+
+    .mc-btn-reject {
+      background: var(--reject-bg);
+      color: var(--reject);
+      border: 1.5px solid rgba(192,105,90,0.2);
+    }
+    .mc-btn-reject:hover {
+      background: var(--reject);
+      color: white;
+      box-shadow: 0 4px 14px rgba(192,105,90,0.3);
+      transform: translateY(-1px);
+    }
+
+    .mc-btn svg { width: 13px; height: 13px; }
+
+    /* ── Empty state ── */
+    .mc-empty {
+      text-align: center;
+      padding: 64px 32px;
+      color: var(--smoke);
+    }
+    .mc-empty svg { width: 56px; height: 56px; opacity: 0.3; margin-bottom: 16px; }
+    .mc-empty p { font-size: 0.9rem; }
+
+    /* ── Pagination & footer ── */
+    .mc-footer {
+      padding: 16px 32px;
+      background: var(--parchment);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--smoke);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mc-pagination {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mc-page-btn {
+      width: 32px; height: 32px;
+      border: 1.5px solid var(--mist);
+      border-radius: 8px;
+      background: white;
+      color: var(--slate);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .mc-page-btn:hover { border-color: var(--sage); color: var(--sage-dark); }
+    .mc-page-btn.active { background: var(--sage-dark); border-color: var(--sage-dark); color: white; }
+
+    /* ── Confirm modal ── */
+    .mc-modal-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(44,62,61,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .mc-modal-backdrop.open { display: flex; }
+
+    .mc-modal {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      text-align: center;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .mc-modal-icon {
+      width: 64px; height: 64px;
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .mc-modal-icon.approve { background: var(--approve-bg); }
+    .mc-modal-icon.reject  { background: var(--reject-bg);  }
+    .mc-modal-icon svg { width: 32px; height: 32px; }
+
+    .mc-modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--charcoal);
+      margin-bottom: 10px;
+    }
+
+    .mc-modal p {
+      font-size: 0.88rem;
+      color: var(--smoke);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .mc-modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+    .mc-modal-cancel {
+      font-family: 'DM Sans', sans-serif;
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: 1.5px solid var(--mist);
+      background: white;
+      color: var(--slate);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mc-modal-cancel:hover { border-color: var(--smoke); }
+
+    .mc-modal-confirm {
+      font-family: 'DM Sans', sans-serif;
+      padding: 10px 28px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: white;
+    }
+    .mc-modal-confirm.approve { background: var(--approve); }
+    .mc-modal-confirm.approve:hover { background: #4a8d6a; box-shadow: 0 4px 14px rgba(91,158,123,0.35); }
+    .mc-modal-confirm.reject  { background: var(--reject);  }
+    .mc-modal-confirm.reject:hover  { background: #a8564a; box-shadow: 0 4px 14px rgba(192,105,90,0.35); }
+
+    /* ── Toast ── */
+    .mc-toast {
+      position: fixed; bottom: 32px; right: 32px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: white;
+      display: flex; align-items: center; gap: 10px;
+      z-index: 2000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .mc-toast.show { transform: translateY(0); opacity: 1; }
+    .mc-toast.approve { background: var(--approve); }
+    .mc-toast.reject  { background: var(--reject); }
+    .mc-toast svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Divider ── */
+    .mc-divider {
+      height: 1px;
+      background: var(--parchment);
+    }
+
+    /* Filter tabs */
+    .mc-filters {
+      display: flex;
+      gap: 6px;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--parchment);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mc-filter-label { font-size: 0.78rem; color: var(--smoke); font-weight: 500; margin-right: 6px; }
+
+    .mc-filter-tab {
+      font-family: 'DM Sans', sans-serif;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--parchment);
+      background: transparent;
+      color: var(--smoke);
+      transition: all 0.15s;
+    }
+
+    .mc-filter-tab:hover, .mc-filter-tab.active {
+      background: var(--sage-dark);
+      border-color: var(--sage-dark);
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .mc-page { padding: 24px 16px 48px; }
+      .mc-header { flex-direction: column; align-items: flex-start; }
+      .mc-stats { flex-direction: column; }
+      .mc-card-head { flex-direction: column; align-items: flex-start; }
+      #mcSearch { width: 100%; }
+      table.mc-table { font-size: 0.8rem; }
+      table.mc-table td, table.mc-table th { padding: 12px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mc-page">
+
+  <!-- Header -->
+  <header class="mc-header">
+    <div class="mc-brand">
+      <div class="mc-brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+          <path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm1.5 14.5h-3v-3h-3v-3h3v-3h3v3h3v3h-3v3z"/>
+        </svg>
+      </div>
+      <div class="mc-brand-text">
+        <h1>Healify</h1>
+        <p>Admin · Doctor Verification</p>
+      </div>
+    </div>
+    <div class="mc-header-meta">
+      <div class="mc-date" id="mcDate"></div>
+    </div>
+  </header>
+
+  <!-- Stat Pills -->
+{#  <div class="mc-stats">#}
+{#    <div class="mc-stat">#}
+{#      <div class="mc-stat-num" id="statPending">—</div>#}
+{#      <div class="mc-stat-label">Pending Review</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <div class="mc-stat-num" id="statApproved">—</div>#}
+{#      <div class="mc-stat-label">Approved</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <div class="mc-stat-num" id="statRejected">—</div>#}
+{#      <div class="mc-stat-label">Rejected</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <div class="mc-stat-num" id="statTotal">—</div>#}
+{#      <div class="mc-stat-label">Total Doctors</div>#}
+{#    </div>#}
+{#  </div>#}
+
+  <!-- Main Card -->
+  <div class="mc-card">
+
+    <!-- Card Header -->
+    <div class="mc-card-head">
+      <div>
+        <div class="mc-card-title">Doctor Verification Queue</div>
+        <div class="mc-card-subtitle">Review and approve licensed practitioners</div>
+      </div>
+      <div class="mc-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="mcSearch" placeholder="Search doctors…">
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="mc-filters">
+      <span class="mc-filter-label">Filter:</span>
+      <button class="mc-filter-tab active" data-filter="all">All</button>
+      <button class="mc-filter-tab" data-filter="pending">Pending</button>
+      <button class="mc-filter-tab" data-filter="approved">Approved</button>
+      <button class="mc-filter-tab" data-filter="rejected">Rejected</button>
+    </div>
+
+    <!-- Table -->
+    <div class="mc-table-wrap">
+      <table class="mc-table" id="doctorsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Doctor</th>
+            <th>Gender</th>
+            <th>Date of Birth</th>
+            <th>Contact</th>
+            <th>Pincode</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="doctorsBody">
+          {% for i in data %}
+          <tr data-status="{{ i.status|lower }}" data-name="{{ i.name|lower }}" data-email="{{ i.email|lower }}">
+            <td style="color:var(--smoke); font-size:0.78rem;">{{ forloop.counter }}</td>
+            <td>
+              <div class="mc-doc-cell">
+                {% if i.photo %}
+                <img src="{{ i.photo }}" class="mc-avatar" alt="{{ i.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="mc-avatar-fallback" style="display:none;">{{ i.name|first|upper }}</div>
+                {% else %}
+                <div class="mc-avatar-fallback">{{ i.name|first|upper }}</div>
+                {% endif %}
+                <div>
+                  <div class="mc-doc-name">{{ i.name }}</div>
+                  <div class="mc-doc-id">{{ i.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="mc-gender {% if i.gender == 'Male' %}male{% elif i.gender == 'Female' %}female{% else %}other{% endif %}">
+                {{ i.gender }}
+              </span>
+            </td>
+            <td class="mc-info">{{ i.dob }}</td>
+            <td class="mc-info">
+              {{ i.phone }}
+              <small>{{ i.email }}</small>
+            </td>
+            <td class="mc-info">{{ i.pin }}</td>
+            <td>
+              {% if i.status == 'pending' %}
+              <span class="mc-badge pending">Pending</span>
+              {% elif i.status == 'approved' %}
+              <span class="mc-badge approved">Approved</span>
+              {% else %}
+              <span class="mc-badge rejected">Rejected</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if i.status == 'pending' %}
+              <div class="mc-actions">
+                <a href="#" class="mc-btn mc-btn-approve"
+                   onclick="confirmAction(event, '/myapp/adminapproveddoctor/{{ i.id }}', 'approve', '{{ i.name }}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Approve
+                </a>
+                <a href="#" class="mc-btn mc-btn-reject"
+                   onclick="confirmAction(event, '/myapp/adminrejecteddoctor/{{ i.id }}', 'reject', '{{ i.name }}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                  Reject
+                </a>
+              </div>
+              {% else %}
+              <span style="font-size:0.78rem; color:var(--smoke);">No action needed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="mc-empty" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <p>No doctors match this filter.</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mc-footer">
+      <span id="rowCount">Showing all results</span>
+      <div class="mc-pagination" id="pagination"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="mc-modal-backdrop" id="confirmModal">
+  <div class="mc-modal">
+    <div class="mc-modal-icon" id="modalIcon">
+      <!-- icon injected -->
+    </div>
+    <h3 id="modalTitle">Confirm Action</h3>
+    <p id="modalBody">Are you sure?</p>
+    <div class="mc-modal-actions">
+      <button class="mc-modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="mc-modal-confirm" id="modalConfirm" onclick="doAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="mc-toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  // Date
+  document.getElementById('mcDate').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // Stats
+  const rows = Array.from(document.querySelectorAll('#doctorsBody tr'));
+  const countBy = (s) => rows.filter(r => r.dataset.status === s).length;
+  animateNum('statPending',  countBy('pending'));
+  animateNum('statApproved', countBy('approved'));
+  animateNum('statRejected', countBy('rejected'));
+  animateNum('statTotal',    rows.length);
+
+  function animateNum(id, target) {
+    const el = document.getElementById(id);
+    let cur = 0;
+    const step = Math.ceil(target / 20);
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur;
+      if (cur >= target) clearInterval(t);
+    }, 35);
+  }
+
+  // Filter tabs
+  let activeFilter = 'all';
+  document.querySelectorAll('.mc-filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mc-filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFilter = tab.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  // Search
+  document.getElementById('mcSearch').addEventListener('input', applyFilters);
+
+  function applyFilters() {
+    const q = document.getElementById('mcSearch').value.toLowerCase();
+    let visible = 0;
+    rows.forEach(r => {
+      const matchFilter = activeFilter === 'all' || r.dataset.status === activeFilter;
+      const matchSearch = !q || r.dataset.name.includes(q) || r.dataset.email.includes(q);
+      const show = matchFilter && matchSearch;
+      r.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
+    document.getElementById('rowCount').textContent =
+      visible === rows.length ? `Showing all ${rows.length} doctors` : `Showing ${visible} of ${rows.length} doctors`;
+  }
+
+  // Modal
+  let pendingUrl = '', pendingType = '';
+
+  function confirmAction(e, url, type, name) {
+    e.preventDefault();
+    pendingUrl = url; pendingType = type;
+    const modal = document.getElementById('confirmModal');
+    const icon  = document.getElementById('modalIcon');
+    const btn   = document.getElementById('modalConfirm');
+    const isApprove = type === 'approve';
+
+    icon.className = 'mc-modal-icon ' + type;
+    icon.innerHTML = isApprove
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="#5B9E7B" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="#C0695A" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+    document.getElementById('modalTitle').textContent = isApprove ? 'Approve Doctor' : 'Reject Doctor';
+    document.getElementById('modalBody').textContent =
+      `Are you sure you want to ${type} Dr. ${name}? This action will update their verification status.`;
+
+    btn.className = 'mc-modal-confirm ' + type;
+    btn.textContent = isApprove ? 'Yes, Approve' : 'Yes, Reject';
+
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+
+  function doAction() {
+    closeModal();
+    showToast(pendingType, pendingType === 'approve' ? 'Doctor approved successfully' : 'Doctor rejected');
+    setTimeout(() => { window.location.href = pendingUrl; }, 900);
+  }
+
+  document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Toast
+  function showToast(type, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = 'mc-toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+</script>
+
+</body>
+</html>
+{% endblock %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title> Doctors </title>#}
+{#  <!-- Bootstrap CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h2 class="mb-4">Doctors</h2>#}
+{#    <table id="registrationTable" class="table table-striped table-bordered">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>#</th>#}
+{#          <th>Name</th>#}
+{#          <th>Gender</th>#}
+{#          <th>DOB</th>#}
+{#          <th>Email</th>#}
+{#          <th>Phone</th>#}
+{#          <th>Pincode</th>#}
+{#          <th>Photo</th>#}
+{#          <th>Action</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        <!-- Sample Data Row -->#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td> {{ i.name }}</td>#}
+{#          <td>{{ i.gender }}</td>#}
+{#          <td>{{ i.dob }}</td>#}
+{#          <td>{{ i.email }}</td>#}
+{#          <td>{{ i.phone }}</td>#}
+{#          <td>{{ i.pin }}</td>#}
+{#          <td><img src="{{ i.photo }}" class="img-thumbnail" width="50" /></td>#}
+{##}
+{##}
+{##}
+{#        <td>#}
+{##}
+{#                        {% if i.status == 'pending' %}#}
+{##}
+{##}
+{##}
+{##}
+{#                <a href="/myapp/adminapproveddoctor/{{ i.id }}" class="btn btn-primary">Approve</a>#}
+{#               <a href="/myapp/adminrejecteddoctor/{{ i.id }}" class="btn btn-danger">Reject</a>#}
+{#        {% else  %}#}
+{#        {{ i.status }}{% endif %}#}
+{##}
+{##}
+{##}
+{#         </td>#}
+{##}
+{##}
+{#        </tr>#}
+{#        {% endfor %}#}
+{##}
+{#        <!-- Add more rows dynamically from backend -->#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{##}
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{#  <script>#}
+{#    $(document).ready(function () {#}
+{#      $('#registrationTable').DataTable();#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}

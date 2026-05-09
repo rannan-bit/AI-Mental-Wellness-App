@@ -1,0 +1,761 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    /* Exercise accent — emerald green */
+    --ex: #3ABFB0;
+    --ex-dim: #27938A;
+    --ex-bg: rgba(58,191,176,0.09);
+    --ex-border: rgba(58,191,176,0.24);
+  }
+
+  .ex-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh — green/teal wellness tones ── */
+  .ex-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(155,230,210,0.42) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(72,169,122,0.28)  0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(58,191,176,0.22)  0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(124,111,205,0.16) 0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(200,242,232,0.20) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .ex-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(58,191,176,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .ex-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .ex-orb-1 { width:440px;height:440px; background:rgba(155,230,210,0.40); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .ex-orb-2 { width:300px;height:300px; background:rgba(72,169,122,0.26);  top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .ex-orb-3 { width:260px;height:260px; background:rgba(124,111,205,0.20); bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .ex-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1280px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(58,191,176,0.08), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .ex-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .ex-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .ex-breadcrumb a { color: var(--ex); text-decoration:none; font-weight:500; }
+  .ex-breadcrumb a:hover { text-decoration:underline; }
+  .ex-breadcrumb-sep { opacity:.4; }
+
+  .ex-topbar-right { display:flex; align-items:center; gap:10px; }
+  .ex-wellness-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:var(--ex-bg); border:1px solid var(--ex-border);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ex);
+  }
+  .ex-wellness-dot {
+    width:7px;height:7px;border-radius:50%;background:var(--ex);
+    animation:wBlink 2.6s ease-in-out infinite;
+  }
+  @keyframes wBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Page header ── */
+  .ex-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .ex-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--ex); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .ex-eyebrow::before { content:''; width:16px; height:2px; background:var(--ex); border-radius:2px; }
+  .ex-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .ex-htitle em { color:var(--ex); font-style:italic; }
+  .ex-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .ex-stats {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .ex-stat {
+    border-radius:var(--r-lg); padding:16px 18px;
+    position:relative; overflow:hidden;
+    transition: transform .2s;
+  }
+  .ex-stat:hover { transform: translateY(-2px); }
+  .ex-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+    pointer-events:none;
+  }
+  .ex-stat::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    transform:scaleX(0); transition:transform .3s;
+    border-radius:0 0 var(--r-lg) var(--r-lg);
+  }
+  .ex-stat:hover::after { transform:scaleX(1); }
+  .ex-stat:nth-child(1)::after { background:var(--ex); }
+  .ex-stat:nth-child(2)::after { background:var(--ag); }
+  .ex-stat:nth-child(3)::after { background:var(--ap); }
+  .ex-stat:nth-child(4)::after { background:var(--ab); }
+
+  .ex-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .ex-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .ex-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .ex-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.11; }
+
+  .ex-stat:nth-child(1) { border-color:rgba(58,191,176,0.20);  } .ex-stat:nth-child(1) .ex-stat-val { color:var(--ex); }
+  .ex-stat:nth-child(2) { border-color:rgba(72,169,122,0.18);  } .ex-stat:nth-child(2) .ex-stat-val { color:var(--ag); }
+  .ex-stat:nth-child(3) { border-color:rgba(124,111,205,0.18); } .ex-stat:nth-child(3) .ex-stat-val { color:var(--ap); }
+  .ex-stat:nth-child(4) { border-color:rgba(69,135,208,0.18);  } .ex-stat:nth-child(4) .ex-stat-val { color:var(--ab); }
+
+  /* ── Toolbar ── */
+  .ex-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .14s ease both;
+    flex-wrap: wrap;
+  }
+
+  .ex-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px;
+  }
+  .ex-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:var(--ex-bg); color:var(--ex);
+    border:1px solid var(--ex-border);
+  }
+
+  .ex-filter-label {
+    font-size:.68rem; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+
+  /* Emotion filter chips */
+  .ex-chip {
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;
+    padding:6px 13px;border-radius:20px;
+    background:rgba(255,255,255,0.45);border:1px solid rgba(58,191,176,0.15);
+    color:var(--ts);cursor:pointer;transition:all .18s;user-select:none;
+  }
+  .ex-chip:hover { background:rgba(255,255,255,0.80);color:var(--tp); }
+  .ex-chip .chip-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0; }
+
+  .ex-spacer { flex:1; }
+
+  /* Search */
+  .ex-search-wrap { position:relative; }
+  .ex-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .ex-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(58,191,176,0.18);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:190px;
+  }
+  .ex-search::placeholder { color:var(--tm); }
+  .ex-search:focus { border-color:rgba(58,191,176,0.44); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(58,191,176,0.09); }
+
+  /* Add button */
+  .ex-add-btn {
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;
+    padding:9px 18px;border-radius:10px;
+    background:var(--ex);color:#fff;
+    border:none;cursor:pointer;text-decoration:none;
+    transition:all .2s;letter-spacing:.02em;
+    box-shadow:0 4px 16px rgba(58,191,176,0.28);
+  }
+  .ex-add-btn:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(58,191,176,0.40);background:var(--ex-dim); }
+
+  /* View toggle */
+  .ex-view-toggle { display:flex; gap:4px; }
+  .ex-view-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(58,191,176,0.18);
+    background:rgba(255,255,255,0.45); color:var(--tm);
+    cursor:pointer; transition:all .18s;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;
+  }
+  .ex-view-btn:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .ex-view-btn.active { background:rgba(58,191,176,0.12);color:var(--ex);border-color:rgba(58,191,176,0.32); }
+
+  /* ── EXERCISE CARD GRID ── */
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+    animation: fadeUp .5s .18s ease both;
+  }
+
+  .ex-card {
+    border-radius:var(--r-xl);
+    background:rgba(255,255,255,0.48);
+    border:1px solid rgba(255,255,255,0.74);
+    overflow:hidden;
+    transition:transform .28s cubic-bezier(.34,1.3,.64,1), box-shadow .28s, border-color .2s;
+    animation:cardIn .45s ease both;
+    box-shadow:0 4px 18px rgba(58,191,176,0.07);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .ex-card:hover {
+    transform:translateY(-5px);
+    box-shadow:0 14px 40px rgba(58,191,176,0.16), 0 0 0 1.5px rgba(58,191,176,0.24);
+    border-color:rgba(58,191,176,0.32);
+  }
+
+  /* Video box */
+  .ex-video-box {
+    position:relative; aspect-ratio:16/9; overflow:hidden;
+    background:rgba(220,248,244,0.50);
+  }
+  .ex-video-box video {
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+
+  /* Emotion tag */
+  .ex-etag {
+    position:absolute; top:10px; left:10px;
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.68rem; font-weight:700; padding:4px 11px;
+    border-radius:20px; letter-spacing:.04em; text-transform:capitalize;
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.55);
+    background:rgba(255,255,255,0.55);
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+  .ex-etag .etag-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+
+  /* Card body */
+  .ex-card-body { padding:16px 18px 12px; }
+  .ex-card-name {
+    font-family:'Fraunces',serif; font-size:1.02rem; font-weight:400;
+    color:var(--tp); line-height:1.35; margin-bottom:6px;
+  }
+  .ex-card-meta {
+    display:flex; align-items:center; gap:6px;
+    font-size:.72rem; color:var(--tm);
+  }
+
+  /* Card footer */
+  .ex-card-foot {
+    padding:12px 18px;
+    border-top:1px solid rgba(58,191,176,0.09);
+    display:flex; gap:7px; align-items:center;
+    background:rgba(255,255,255,0.25);
+  }
+  .ex-card-idx { font-size:.68rem;color:var(--tm);font-weight:600;letter-spacing:.04em;margin-right:auto; }
+
+  /* Action buttons */
+  .ex-btn {
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600;
+    padding:6px 12px; border-radius:8px; cursor:pointer;
+    transition:all .18s; text-decoration:none; letter-spacing:.01em; border:1px solid;
+  }
+  .ex-edit { background:rgba(58,191,176,0.09); color:var(--ex); border-color:rgba(58,191,176,0.22); }
+  .ex-edit:hover { background:var(--ex); color:#fff; border-color:var(--ex); box-shadow:0 4px 14px rgba(58,191,176,0.30); }
+  .ex-del  { background:rgba(224,92,120,0.08); color:var(--ar); border-color:rgba(224,92,120,0.20); }
+  .ex-del:hover  { background:var(--ar); color:#fff; border-color:var(--ar); box-shadow:0 4px 14px rgba(224,92,120,0.28); }
+
+  /* ── TABLE VIEW ── */
+  .ex-table-wrap {
+    display:none;
+    border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .18s ease both;
+  }
+  table.ex-table { width:100%; border-collapse:collapse; }
+  table.ex-table thead tr { border-bottom:1px solid rgba(58,191,176,0.12); }
+  table.ex-table thead th {
+    padding:12px 16px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+  table.ex-table tbody tr {
+    border-bottom:1px solid rgba(58,191,176,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.ex-table tbody tr:hover { background:rgba(58,191,176,0.04); }
+  table.ex-table tbody tr:last-child { border-bottom:none; }
+  table.ex-table td { padding:14px 16px; font-size:.84rem; color:var(--ts); vertical-align:middle; }
+  table.ex-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+
+  .ex-tbl-vid {
+    width:96px; height:62px; border-radius:9px; object-fit:cover;
+    border:1.5px solid rgba(255,255,255,0.80);
+    box-shadow:0 2px 8px rgba(58,191,176,0.10);
+    display:block; background:rgba(220,248,244,0.50);
+  }
+  .ex-tbl-name { font-weight:600; color:var(--tp); font-size:.88rem; }
+  .ex-tbl-sub  { font-size:.72rem; color:var(--tm); margin-top:2px; }
+  .ex-tbl-actions { display:flex; gap:7px; }
+
+  /* ── Empty state ── */
+  .ex-empty {
+    grid-column:1/-1; text-align:center;
+    padding:70px 32px;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .ex-empty-ico { font-size:3rem; opacity:.2; }
+  .ex-empty-txt { font-size:.85rem; color:var(--tm); }
+
+  /* ── Delete modal ── */
+  .ex-modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(20,20,40,0.45); backdrop-filter:blur(10px);
+    z-index:200; align-items:center; justify-content:center;
+  }
+  .ex-modal-overlay.open { display:flex; animation:fadeOv .22s ease; }
+  @keyframes fadeOv{from{opacity:0}to{opacity:1}}
+  .ex-modal {
+    border-radius:var(--r-xl); padding:36px;
+    max-width:420px; width:calc(100% - 40px);
+    text-align:center;
+    animation:modIn .3s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes modIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .ex-modal-ico {
+    width:64px; height:64px; border-radius:18px;
+    background:rgba(224,92,120,0.10); border:1px solid rgba(224,92,120,0.22);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 18px; font-size:1.8rem;
+  }
+  .ex-modal-title { font-family:'Fraunces',serif; font-weight:400; font-size:1.3rem; color:var(--tp); margin-bottom:8px; }
+  .ex-modal-msg   { font-size:.82rem; color:var(--ts); line-height:1.65; margin-bottom:26px; }
+  .ex-modal-btns  { display:flex; gap:10px; justify-content:center; }
+  .ex-modal-cancel {
+    font-family:'DM Sans',sans-serif; padding:10px 22px; border-radius:10px;
+    border:1px solid rgba(58,191,176,0.22); background:transparent;
+    color:var(--ts); font-size:.84rem; font-weight:600; cursor:pointer; transition:all .15s;
+  }
+  .ex-modal-cancel:hover { border-color:var(--tm); color:var(--tp); }
+  .ex-modal-confirm {
+    font-family:'DM Sans',sans-serif; padding:10px 26px; border-radius:10px;
+    border:none; background:var(--ar); color:#fff;
+    font-size:.84rem; font-weight:700; cursor:pointer; transition:all .15s;
+  }
+  .ex-modal-confirm:hover { background:#c8324e; box-shadow:0 4px 16px rgba(224,92,120,0.35); }
+
+  /* ── Toast ── */
+  .ex-toast {
+    position:fixed; bottom:32px; right:32px;
+    background:rgba(255,255,255,0.88);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(58,191,176,0.22);
+    border-radius:14px; padding:12px 18px; font-size:.82rem; font-weight:500;
+    color:var(--tp); display:flex; align-items:center; gap:10px;
+    z-index:400; transform:translateY(80px); opacity:0;
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 8px 32px rgba(0,0,0,0.10);
+  }
+  .ex-toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:900px){
+    .ex-page{padding:24px 14px 60px;}
+    .ex-stats{grid-template-columns:repeat(2,1fr);}
+    .ex-toolbar{gap:8px;}
+    .ex-search{width:150px;}
+    .ex-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));}
+  }
+  @media(max-width:560px){
+    .ex-stats{grid-template-columns:1fr 1fr;}
+    .ex-grid{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="ex-wrap">
+  <div class="ex-mesh"></div>
+  <div class="ex-dots"></div>
+  <div class="ex-orb ex-orb-1"></div>
+  <div class="ex-orb ex-orb-2"></div>
+  <div class="ex-orb ex-orb-3"></div>
+
+  <div class="ex-page">
+
+    <!-- Topbar -->
+    <div class="ex-topbar">
+      <div class="ex-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="ex-breadcrumb-sep">›</span>
+        <span>Content</span>
+        <span class="ex-breadcrumb-sep">›</span>
+        <span>Exercises</span>
+      </div>
+      <div class="ex-topbar-right">
+        <span class="ex-wellness-badge"><span class="ex-wellness-dot"></span>Wellness Library</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="ex-header">
+      <div class="ex-eyebrow">Mind Wellness · Video Exercises</div>
+      <h1 class="ex-htitle">Wellness <em>Exercises</em></h1>
+      <p class="ex-hsub">Manage emotion-targeted video exercises used in Healify's mental wellness programs.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="ex-stats">
+      <div class="ex-stat glass">
+        <div class="ex-stat-label">Total Exercises</div>
+        <div class="ex-stat-val" id="sTotal">—</div>
+        <div class="ex-stat-sub">In the library</div>
+        <span class="ex-stat-ico">🎥</span>
+      </div>
+      <div class="ex-stat glass">
+        <div class="ex-stat-label">Emotion Types</div>
+        <div class="ex-stat-val" id="sEmotions">—</div>
+        <div class="ex-stat-sub">Unique categories</div>
+        <span class="ex-stat-ico">🧠</span>
+      </div>
+      <div class="ex-stat glass">
+        <div class="ex-stat-label">Showing Now</div>
+        <div class="ex-stat-val" id="sShown">—</div>
+        <div class="ex-stat-sub">Current filter</div>
+        <span class="ex-stat-ico">👁</span>
+      </div>
+      <div class="ex-stat glass">
+        <div class="ex-stat-label">Active Filter</div>
+        <div class="ex-stat-val" id="sFilter" style="font-size:1.1rem;padding-top:6px">All</div>
+        <div class="ex-stat-sub">Selected emotion</div>
+        <span class="ex-stat-ico">🎯</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="ex-toolbar" id="toolbar">
+      <div class="ex-toolbar-title">
+        Exercise Library
+        <span class="ex-count-pill" id="countPill">{{ data|length }}</span>
+      </div>
+      <span class="ex-filter-label">Emotion:</span>
+      <button class="ex-chip active" data-filter="all" id="chipAll">
+        <span class="chip-dot" style="background:var(--ex)"></span>All
+      </button>
+      <!-- Emotion chips injected by JS -->
+      <span class="ex-spacer"></span>
+      <div class="ex-search-wrap">
+        <span class="ex-search-ico">🔍</span>
+        <input class="ex-search" id="searchInput" type="text" placeholder="Search exercises…">
+      </div>
+      <a href="/myapp/addexercise" class="ex-add-btn">＋ Add Exercise</a>
+      <div class="ex-view-toggle">
+        <button class="ex-view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+        <button class="ex-view-btn" id="tableViewBtn" onclick="setView('table')" title="Table view">☰</button>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="ex-grid" id="gridView">
+      {% for i in data %}
+      <div class="ex-card"
+           data-emotion="{{ i.emotion|lower }}"
+           data-name="{{ i.name|lower }}"
+           style="animation-delay:{{ forloop.counter0 }}4ms">
+
+        <!-- Video box -->
+        <div class="ex-video-box">
+          <video controls preload="none">
+            <source src="{{ i.video }}">
+          </video>
+          <div class="ex-etag" data-emo="{{ i.emotion }}">
+            <span class="etag-dot"></span>{{ i.emotion }}
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="ex-card-body">
+          <div class="ex-card-name">{{ i.name }}</div>
+          <div class="ex-card-meta">🎬 Wellness Video &nbsp;·&nbsp; {{ i.emotion }}</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="ex-card-foot">
+          <span class="ex-card-idx">EX-{{ i.id|default:forloop.counter }}</span>
+          <a href="/myapp/editexercise/{{ i.id }}" class="ex-btn ex-edit">✏ Edit</a>
+          <button class="ex-btn ex-del" onclick="confirmDelete('/myapp/deleteexercise/{{ i.id }}','{{ i.name }}')">🗑 Delete</button>
+        </div>
+      </div>
+      {% empty %}
+      <div class="ex-empty">
+        <span class="ex-empty-ico">🎥</span>
+        <span class="ex-empty-txt">No exercises in the library yet. Add your first one!</span>
+      </div>
+      {% endfor %}
+
+      <div class="ex-empty" id="emptyGrid" style="display:none">
+        <span class="ex-empty-ico">🔍</span>
+        <span class="ex-empty-txt">No exercises match this filter.</span>
+      </div>
+    </div>
+
+    <!-- TABLE VIEW -->
+    <div class="ex-table-wrap glass" id="tableView">
+      <table class="ex-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Preview</th>
+            <th>Emotion</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr data-emotion="{{ i.emotion|lower }}" data-name="{{ i.name|lower }}" style="animation-delay:{{ forloop.counter0 }}0ms">
+            <td>{{ forloop.counter }}</td>
+            <td>
+              <div class="ex-tbl-name">{{ i.name }}</div>
+              <div class="ex-tbl-sub">Wellness Exercise</div>
+            </td>
+            <td>
+              <video class="ex-tbl-vid" controls preload="none">
+                <source src="{{ i.video }}">
+              </video>
+            </td>
+            <td>
+              <span class="ex-etag" data-emo="{{ i.emotion }}" style="position:static;display:inline-flex">
+                <span class="etag-dot"></span>{{ i.emotion }}
+              </span>
+            </td>
+            <td>
+              <div class="ex-tbl-actions">
+                <a href="/myapp/editexercise/{{ i.id }}" class="ex-btn ex-edit">✏ Edit</a>
+                <button class="ex-btn ex-del" onclick="confirmDelete('/myapp/deleteexercise/{{ i.id }}','{{ i.name }}')">🗑 Delete</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Delete modal ── -->
+<div class="ex-modal-overlay glass" id="delModal" onclick="if(event.target===this)closeModal()">
+  <div class="ex-modal glass">
+    <div class="ex-modal-ico">🗑</div>
+    <div class="ex-modal-title">Delete Exercise</div>
+    <div class="ex-modal-msg" id="delMsg">This wellness video will be permanently removed and cannot be recovered.</div>
+    <div class="ex-modal-btns">
+      <button class="ex-modal-cancel" onclick="closeModal()">Keep It</button>
+      <button class="ex-modal-confirm" id="delBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="ex-toast" id="toast">
+  <span>✅</span>
+  <span id="toastMsg">Done</span>
+</div>
+
+<script>
+  // ── Emotion color map ──
+  const EMOTIONS = {
+    calm:      ['#3ABFB0','rgba(58,191,176,0.13)'],
+    joy:       ['#C8922A','rgba(200,146,42,0.13)'],
+    happiness: ['#C8922A','rgba(200,146,42,0.13)'],
+    happy:     ['#C8922A','rgba(200,146,42,0.13)'],
+    anxiety:   ['#7C6FCD','rgba(124,111,205,0.13)'],
+    anxious:   ['#7C6FCD','rgba(124,111,205,0.13)'],
+    grief:     ['#9494B8','rgba(148,148,184,0.13)'],
+    anger:     ['#E05C78','rgba(224,92,120,0.13)'],
+    angry:     ['#E05C78','rgba(224,92,120,0.13)'],
+    focus:     ['#48A97A','rgba(72,169,122,0.13)'],
+    stress:    ['#E8833A','rgba(232,131,58,0.13)'],
+    stressed:  ['#E8833A','rgba(232,131,58,0.13)'],
+    sleep:     ['#4587D0','rgba(69,135,208,0.13)'],
+    sadness:   ['#4587D0','rgba(69,135,208,0.13)'],
+    sad:       ['#4587D0','rgba(69,135,208,0.13)'],
+    fear:      ['#7C6FCD','rgba(124,111,205,0.13)'],
+    default:   ['#3ABFB0','rgba(58,191,176,0.13)']
+  };
+
+  function getEmoColors(emo) {
+    const k = (emo || '').toLowerCase();
+    for (const [key, val] of Object.entries(EMOTIONS)) {
+      if (key !== 'default' && k.includes(key)) return val;
+    }
+    return EMOTIONS.default;
+  }
+
+  // ── Color all emotion tags ──
+  document.querySelectorAll('.ex-etag[data-emo]').forEach(tag => {
+    const [c, bg] = getEmoColors(tag.dataset.emo);
+    tag.style.color = c;
+    tag.style.background = 'rgba(255,255,255,0.72)';
+    tag.style.borderColor = c + '44';
+    const dot = tag.querySelector('.etag-dot');
+    if (dot) dot.style.background = c;
+  });
+
+  // ── Stats ──
+  const allCards = Array.from(document.querySelectorAll('.ex-card[data-emotion]'));
+  const allRows  = Array.from(document.querySelectorAll('#tableView tbody tr[data-emotion]'));
+  const emoSet   = new Set(allCards.map(c => c.dataset.emotion).filter(Boolean));
+
+  function animCount(id, n) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(n / 16));
+    const t = setInterval(() => { cur = Math.min(cur + step, n); el.textContent = cur; if (cur >= n) clearInterval(t); }, 42);
+  }
+  animCount('sTotal',    allCards.length);
+  animCount('sEmotions', emoSet.size);
+  animCount('sShown',    allCards.length);
+
+  // ── Build emotion filter chips ──
+  const toolbar  = document.getElementById('toolbar');
+  const spacer   = toolbar.querySelector('.ex-spacer');
+
+  emoSet.forEach(emo => {
+    const [c] = getEmoColors(emo);
+    const btn = document.createElement('button');
+    btn.className = 'ex-chip';
+    btn.dataset.filter = emo;
+    btn.innerHTML = `<span class="chip-dot" style="background:${c}"></span>${emo.charAt(0).toUpperCase() + emo.slice(1)}`;
+    btn.addEventListener('click', () => activateChip(btn));
+    toolbar.insertBefore(btn, spacer);
+  });
+
+  let curFilter = 'all';
+
+  function activateChip(btn) {
+    document.querySelectorAll('.ex-chip').forEach(b => {
+      b.classList.remove('active');
+      b.style.background = b.style.color = b.style.borderColor = '';
+    });
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    if (f === 'all') {
+      btn.style.background = 'rgba(58,191,176,0.12)';
+      btn.style.color       = 'var(--ex)';
+      btn.style.borderColor = 'rgba(58,191,176,0.32)';
+    } else {
+      const [c, bg] = getEmoColors(f);
+      btn.style.background  = bg;
+      btn.style.color       = c;
+      btn.style.borderColor = c + '55';
+    }
+    curFilter = f;
+    document.getElementById('sFilter').textContent = f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1);
+    applyFilters();
+  }
+
+  // Init "All" chip style
+  activateChip(document.getElementById('chipAll'));
+
+  // ── Search + filter ──
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+  function applyFilters() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    let vis = 0;
+    allCards.forEach(c => {
+      const ok = (curFilter === 'all' || c.dataset.emotion === curFilter) &&
+                 (!q || c.dataset.name.includes(q));
+      c.style.display = ok ? '' : 'none';
+      if (ok) vis++;
+    });
+    allRows.forEach(r => {
+      const ok = (curFilter === 'all' || r.dataset.emotion === curFilter) &&
+                 (!q || r.dataset.name.includes(q));
+      r.style.display = ok ? '' : 'none';
+    });
+    document.getElementById('emptyGrid').style.display = vis === 0 ? 'flex' : 'none';
+    document.getElementById('sShown').textContent = vis;
+    document.getElementById('countPill').textContent = vis;
+  }
+
+  // ── View toggle ──
+  function setView(v) {
+    document.getElementById('gridView').style.display   = v === 'grid' ? 'grid' : 'none';
+    document.getElementById('tableView').style.display  = v === 'table' ? '' : 'none';
+    document.getElementById('gridViewBtn').classList.toggle('active', v === 'grid');
+    document.getElementById('tableViewBtn').classList.toggle('active', v === 'table');
+  }
+
+  // ── Delete modal ──
+  let pendingUrl = '';
+  function confirmDelete(url, name) {
+    pendingUrl = url;
+    document.getElementById('delMsg').textContent = `"${name}" will be permanently removed and cannot be recovered. Are you sure?`;
+    document.getElementById('delModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('delModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('delBtn').addEventListener('click', () => {
+    closeModal();
+    document.getElementById('toastMsg').textContent = 'Exercise deleted successfully';
+    document.getElementById('toast').classList.add('show');
+    setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+    setTimeout(() => window.location.href = pendingUrl, 900);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+{% endblock %}

@@ -1,0 +1,726 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    /* Complaints accent — deep indigo/purple */
+    --cp: #7C6FCD;
+    --cp-dim: #5A4FAA;
+    --cp-bg: rgba(124,111,205,0.10);
+    --cp-border: rgba(124,111,205,0.26);
+  }
+
+  .cp-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh — purple/indigo tones ── */
+  .cp-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(180,170,255,0.38) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(124,111,205,0.26) 0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(69,135,208,0.20)  0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(200,190,255,0.16) 0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(230,225,255,0.20) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .cp-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(124,111,205,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .cp-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .cp-orb-1 { width:440px;height:440px; background:rgba(180,170,255,0.38); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .cp-orb-2 { width:300px;height:300px; background:rgba(124,111,205,0.24); top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .cp-orb-3 { width:260px;height:260px; background:rgba(69,135,208,0.20);  bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .cp-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1200px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(124,111,205,0.08), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .cp-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .cp-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .cp-breadcrumb a { color: var(--cp); text-decoration:none; font-weight:500; }
+  .cp-breadcrumb a:hover { text-decoration:underline; }
+  .cp-breadcrumb-sep { opacity:.4; }
+
+  .cp-topbar-right { display:flex; align-items:center; gap:10px; }
+  .cp-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:var(--cp-bg); border:1px solid var(--cp-border);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--cp);
+  }
+  .cp-badge-dot {
+    width:7px; height:7px; border-radius:50%; background:var(--cp);
+    animation:bdgBlink 2.6s ease-in-out infinite;
+  }
+  @keyframes bdgBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Page header ── */
+  .cp-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .cp-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--cp); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .cp-eyebrow::before { content:''; width:16px; height:2px; background:var(--cp); border-radius:2px; }
+  .cp-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .cp-htitle em { color:var(--cp); font-style:italic; }
+  .cp-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .cp-stats {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .cp-stat {
+    border-radius:var(--r-lg); padding:16px 18px;
+    position:relative; overflow:hidden; transition:transform .2s;
+  }
+  .cp-stat:hover { transform:translateY(-2px); }
+  .cp-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent); pointer-events:none;
+  }
+  .cp-stat::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    transform:scaleX(0); transition:transform .3s;
+  }
+  .cp-stat:hover::after { transform:scaleX(1); }
+  .cp-stat:nth-child(1)::after { background:var(--cp); }
+  .cp-stat:nth-child(2)::after { background:var(--ab); }
+  .cp-stat:nth-child(3)::after { background:var(--ag); }
+  .cp-stat:nth-child(4)::after { background:var(--aa); }
+
+  .cp-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .cp-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .cp-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .cp-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.11; }
+
+  .cp-stat:nth-child(1) { border-color:rgba(124,111,205,0.20); } .cp-stat:nth-child(1) .cp-stat-val { color:var(--cp); }
+  .cp-stat:nth-child(2) { border-color:rgba(69,135,208,0.18);  } .cp-stat:nth-child(2) .cp-stat-val { color:var(--ab); }
+  .cp-stat:nth-child(3) { border-color:rgba(72,169,122,0.18);  } .cp-stat:nth-child(3) .cp-stat-val { color:var(--ag); }
+  .cp-stat:nth-child(4) { border-color:rgba(200,146,42,0.18);  } .cp-stat:nth-child(4) .cp-stat-val { color:var(--aa); }
+
+  /* ── Main card ── */
+  .cp-card {
+    border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .16s ease both;
+  }
+
+  /* Shimmer bar */
+  .cp-bar {
+    height:4px;
+    background:linear-gradient(90deg,#7C6FCD,#4587D0,#48A97A,#C8922A,#7C6FCD);
+    background-size:200% 100%;
+    animation:barRoll 6s linear infinite;
+  }
+  @keyframes barRoll{0%{background-position:0%}100%{background-position:200%}}
+
+  /* ── Date filter strip ── */
+  .cp-filter-strip {
+    padding:18px 24px 16px;
+    border-bottom:1px solid rgba(124,111,205,0.09);
+    display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;
+  }
+  .cp-filter-group { display:flex; flex-direction:column; gap:6px; }
+  .cp-filter-label-txt {
+    font-size:.67rem; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--tm);
+  }
+  .cp-date-input {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(124,111,205,0.18);
+    border-radius:10px; padding:9px 14px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:170px;
+    color-scheme: light;
+  }
+  .cp-date-input:focus { border-color:rgba(124,111,205,0.44); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(124,111,205,0.09); }
+
+  .cp-filter-sep { font-size:.8rem; color:var(--tm); padding-bottom:10px; }
+
+  .cp-clear-btn {
+    padding:9px 16px; border-radius:10px;
+    border:1px solid rgba(124,111,205,0.22);
+    background:rgba(255,255,255,0.45); color:var(--ts);
+    font-family:'DM Sans',sans-serif; font-size:.78rem; font-weight:600;
+    cursor:pointer; transition:all .18s;
+    align-self:flex-end;
+  }
+  .cp-clear-btn:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+
+  /* ── Toolbar ── */
+  .cp-toolbar {
+    padding:14px 24px 14px;
+    border-bottom:1px solid rgba(124,111,205,0.09);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .cp-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px; flex:1;
+  }
+  .cp-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:var(--cp-bg); color:var(--cp); border:1px solid var(--cp-border);
+  }
+
+  .cp-search-wrap { position:relative; }
+  .cp-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .cp-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(124,111,205,0.18);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:200px;
+  }
+  .cp-search::placeholder { color:var(--tm); }
+  .cp-search:focus { border-color:rgba(124,111,205,0.44); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(124,111,205,0.09); }
+
+  /* ── TABLE ── */
+  .cp-table-wrap { overflow-x:auto; }
+  table.cp-table { width:100%; border-collapse:collapse; }
+
+  table.cp-table thead tr { border-bottom:1px solid rgba(124,111,205,0.10); }
+  table.cp-table thead th {
+    padding:12px 16px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+  table.cp-table thead th.sortable { cursor:pointer; user-select:none; transition:color .18s; }
+  table.cp-table thead th.sortable:hover { color:var(--cp); }
+  table.cp-table thead th.sort-asc::after  { content:' ↑'; color:var(--cp); }
+  table.cp-table thead th.sort-desc::after { content:' ↓'; color:var(--cp); }
+
+  table.cp-table tbody tr {
+    border-bottom:1px solid rgba(124,111,205,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.cp-table tbody tr:hover { background:rgba(124,111,205,0.04); }
+  table.cp-table tbody tr:last-child { border-bottom:none; }
+  table.cp-table td { padding:14px 16px; font-size:.84rem; color:var(--ts); vertical-align:middle; }
+  table.cp-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+
+  /* Serial number cell */
+  .cp-serial {
+    width:48px; text-align:center;
+    font-family:'Fraunces',serif; font-size:.88rem; font-weight:300; color:var(--cp) !important;
+  }
+
+  /* Date cell */
+  .cp-date-cell { display:flex; flex-direction:column; gap:1px; }
+  .cp-date-main { font-size:.82rem; font-weight:500; color:var(--ts); }
+  .cp-date-time { font-size:.69rem; color:var(--tm); }
+
+  /* User cell */
+  .cp-user-cell { display:flex; align-items:center; gap:11px; }
+  .cp-avatar {
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.82rem; font-weight:700; color:#fff;
+    border:2px solid rgba(255,255,255,0.80);
+    box-shadow:0 2px 8px rgba(0,0,0,0.10);
+  }
+  .cp-av-1 { background:linear-gradient(135deg,#7C6FCD,#A89AE8); }
+  .cp-av-2 { background:linear-gradient(135deg,#4587D0,#74AAED); }
+  .cp-av-3 { background:linear-gradient(135deg,#48A97A,#72CCA0); }
+  .cp-av-4 { background:linear-gradient(135deg,#E05C78,#F08096); }
+  .cp-av-5 { background:linear-gradient(135deg,#C8922A,#E0B458); }
+  .cp-user-name { font-size:.86rem; font-weight:600; color:var(--tp); }
+
+  /* Complaint cell */
+  .cp-complaint-text {
+    font-size:.84rem; color:var(--ts); line-height:1.55;
+    max-width:480px;
+  }
+  .cp-complaint-preview {
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .cp-complaint-full { display:none; }
+  .cp-expand-btn {
+    font-size:.68rem; color:var(--cp); font-weight:600; cursor:pointer;
+    background:none; border:none; padding:2px 0; margin-top:3px;
+    font-family:'DM Sans',sans-serif; transition:opacity .18s;
+  }
+  .cp-expand-btn:hover { opacity:.7; }
+
+  /* ── Table footer ── */
+  .cp-footer {
+    padding:15px 24px;
+    border-top:1px solid rgba(124,111,205,0.09);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .cp-footer-info { font-size:.74rem; color:var(--tm); }
+  .cp-footer-info strong { color:var(--ts); }
+  .cp-pagination { display:flex; gap:5px; }
+  .cp-pg-btn {
+    width:32px; height:32px; border-radius:8px;
+    border:1px solid rgba(124,111,205,0.16);
+    background:rgba(255,255,255,0.45); color:var(--ts);
+    font-family:'DM Sans',sans-serif; font-size:.78rem; font-weight:500;
+    cursor:pointer; transition:all .18s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cp-pg-btn:hover  { background:rgba(255,255,255,0.82); color:var(--tp); }
+  .cp-pg-btn.active { background:var(--cp-bg); color:var(--cp); border-color:var(--cp-border); }
+
+  /* ── Empty state ── */
+  .cp-empty {
+    padding:60px 24px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .cp-empty-ico { font-size:2.8rem; opacity:.22; }
+  .cp-empty-txt { font-size:.85rem; color:var(--tm); }
+
+  @media(max-width:900px){
+    .cp-page{padding:24px 14px 60px;}
+    .cp-stats{grid-template-columns:repeat(2,1fr);}
+    .cp-search{width:150px;}
+    .cp-date-input{width:140px;}
+    table.cp-table thead th:nth-child(4),
+    table.cp-table td:nth-child(4) { display:none; }
+  }
+</style>
+
+<div class="cp-wrap">
+  <div class="cp-mesh"></div>
+  <div class="cp-dots"></div>
+  <div class="cp-orb cp-orb-1"></div>
+  <div class="cp-orb cp-orb-2"></div>
+  <div class="cp-orb cp-orb-3"></div>
+
+  <div class="cp-page">
+
+    <!-- Topbar -->
+    <div class="cp-topbar">
+      <div class="cp-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="cp-breadcrumb-sep">›</span>
+        <span>Support</span>
+        <span class="cp-breadcrumb-sep">›</span>
+        <span>Complaints</span>
+      </div>
+      <div class="cp-topbar-right">
+        <span class="cp-badge"><span class="cp-badge-dot"></span>User Feedback</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="cp-header">
+      <div class="cp-eyebrow">Support Desk · User Reports</div>
+      <h1 class="cp-htitle">User <em>Complaints</em></h1>
+      <p class="cp-hsub">Review complaints and feedback submitted by Healify users — filter by date to track trends.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="cp-stats">
+      <div class="cp-stat glass">
+        <div class="cp-stat-label">Total Complaints</div>
+        <div class="cp-stat-val" id="statTotal">—</div>
+        <div class="cp-stat-sub">All received</div>
+        <span class="cp-stat-ico">📋</span>
+      </div>
+      <div class="cp-stat glass">
+        <div class="cp-stat-label">This Month</div>
+        <div class="cp-stat-val" id="statMonth">—</div>
+        <div class="cp-stat-sub">Current month</div>
+        <span class="cp-stat-ico">📅</span>
+      </div>
+      <div class="cp-stat glass">
+        <div class="cp-stat-label">Unique Users</div>
+        <div class="cp-stat-val" id="statUsers">—</div>
+        <div class="cp-stat-sub">Distinct reporters</div>
+        <span class="cp-stat-ico">👤</span>
+      </div>
+      <div class="cp-stat glass">
+        <div class="cp-stat-label">Showing Now</div>
+        <div class="cp-stat-val" id="statShown">—</div>
+        <div class="cp-stat-sub">Filtered results</div>
+        <span class="cp-stat-ico">👁</span>
+      </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="cp-card glass">
+      <div class="cp-bar"></div>
+
+      <!-- Date filter strip -->
+      <div class="cp-filter-strip">
+        <div class="cp-filter-group">
+          <span class="cp-filter-label-txt">From Date</span>
+          <input type="date" class="cp-date-input" id="fromDate">
+        </div>
+        <span class="cp-filter-sep">→</span>
+        <div class="cp-filter-group">
+          <span class="cp-filter-label-txt">To Date</span>
+          <input type="date" class="cp-date-input" id="toDate">
+        </div>
+        <button class="cp-clear-btn" onclick="clearDateFilter()">✕ Clear</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="cp-toolbar">
+        <div class="cp-toolbar-title">
+          Complaint Feed
+          <span class="cp-count-pill" id="countPill">{{ data|length }}</span>
+        </div>
+        <div class="cp-search-wrap">
+          <span class="cp-search-ico">🔍</span>
+          <input class="cp-search" id="searchInput" type="text" placeholder="Search user or complaint…">
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="cp-table-wrap">
+        <table class="cp-table" id="cpTable">
+          <thead>
+            <tr>
+              <th class="cp-serial">#</th>
+              <th class="sortable" data-col="1">Date</th>
+              <th>From</th>
+              <th>Complaint</th>
+            </tr>
+          </thead>
+          <tbody id="cpBody">
+            {% for i in data %}
+            <tr data-date="{{ i.date|date:'Y-m-d' }}"
+                data-user="{{ i.USER.name|lower }}"
+                data-complaint="{{ i.complaint|lower }}"
+                style="animation-delay:{{ forloop.counter0 }}0ms">
+              <td class="cp-serial">{{ forloop.counter }}</td>
+              <td>
+                <div class="cp-date-cell">
+                  <span class="cp-date-main">{{ i.date|date:"M d, Y" }}</span>
+{#                  <span class="cp-date-time">{{ i.date|date:"h:i A" }}</span>#}
+                </div>
+              </td>
+              <td>
+                <div class="cp-user-cell">
+                  <div class="cp-avatar {% cycle 'cp-av-1' 'cp-av-2' 'cp-av-3' 'cp-av-4' 'cp-av-5' %}">
+                    {{ i.USER.name|slice:":1"|upper }}
+                  </div>
+                  <span class="cp-user-name">{{ i.USER.name }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cp-complaint-text">
+                  <div class="cp-complaint-preview">{{ i.complaint }}</div>
+                  <div class="cp-complaint-full">{{ i.complaint }}</div>
+                  {% if i.complaint|length > 120 %}
+                  <button class="cp-expand-btn" onclick="toggleComplaint(this)">Show more ↓</button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4">
+                <div class="cp-empty">
+                  <span class="cp-empty-ico">📭</span>
+                  <span class="cp-empty-txt">No complaints have been submitted yet.</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="cp-footer">
+        <div class="cp-footer-info">
+          Showing <strong id="visibleCount">{{ data|length }}</strong> of <strong>{{ data|length }}</strong> complaints
+        </div>
+        <div class="cp-pagination" id="pagination"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const allRows = Array.from(document.querySelectorAll('#cpBody tr[data-date]'));
+  let currentPage = 1;
+  const PER_PAGE  = 10;
+
+  // ── Stats ──
+  function calcStats() {
+    const total = allRows.length;
+    const now   = new Date();
+    const thisMonth = now.getMonth();
+    const thisYear  = now.getFullYear();
+    const monthCount = allRows.filter(r => {
+      const d = new Date(r.dataset.date);
+      return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+    }).length;
+    const uniqueUsers = new Set(allRows.map(r => r.dataset.user)).size;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statMonth').textContent = monthCount;
+    document.getElementById('statUsers').textContent = uniqueUsers;
+    document.getElementById('statShown').textContent = total;
+    document.getElementById('countPill').textContent = total;
+  }
+  calcStats();
+
+  // ── Expand/collapse complaint text ──
+  function toggleComplaint(btn) {
+    const wrap    = btn.closest('.cp-complaint-text');
+    const preview = wrap.querySelector('.cp-complaint-preview');
+    const full    = wrap.querySelector('.cp-complaint-full');
+    const expanded = full.style.display === 'block';
+    preview.style.display = expanded ? '' : 'none';
+    full.style.display    = expanded ? 'none' : 'block';
+    btn.textContent       = expanded ? 'Show more ↓' : 'Show less ↑';
+  }
+
+  // ── Filter logic ──
+  function filterRow(r) {
+    const dateStr  = r.dataset.date;
+    const user     = r.dataset.user     || '';
+    const complaint= r.dataset.complaint || '';
+
+    const from = document.getElementById('fromDate').value;
+    const to   = document.getElementById('toDate').value;
+    const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    const d = new Date(dateStr);
+    const minDate = from ? new Date(from) : null;
+    const maxDate = to   ? new Date(to)   : null;
+
+    const inDate = (!minDate || d >= minDate) && (!maxDate || d <= maxDate);
+    const inSearch = !q || user.includes(q) || complaint.includes(q);
+
+    return inDate && inSearch;
+  }
+
+  function renderTable() {
+    const filtered = allRows.filter(filterRow);
+    allRows.forEach(r => r.style.display = 'none');
+
+    const total = filtered.length;
+    const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > pages) currentPage = pages;
+
+    const slice = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+    slice.forEach((r, i) => {
+      r.style.display = '';
+      r.style.animationDelay = (i * .03) + 's';
+    });
+
+    // Re-number visible rows
+    slice.forEach((r, i) => {
+      r.querySelector('.cp-serial').textContent = (currentPage - 1) * PER_PAGE + i + 1;
+    });
+
+    document.getElementById('visibleCount').textContent = slice.length;
+    document.getElementById('countPill').textContent    = total;
+    document.getElementById('statShown').textContent    = total;
+    renderPagination(pages);
+
+    // Show empty state if needed
+    const emptyRow = document.querySelector('#cpBody tr td[colspan]');
+    if (emptyRow) emptyRow.closest('tr').style.display = total === 0 ? '' : 'none';
+  }
+
+  function renderPagination(pages) {
+    const pg = document.getElementById('pagination');
+    pg.innerHTML = '';
+    if (pages <= 1) return;
+    for (let i = 1; i <= pages; i++) {
+      const b = document.createElement('button');
+      b.className = 'cp-pg-btn' + (i === currentPage ? ' active' : '');
+      b.textContent = i;
+      b.onclick = () => { currentPage = i; renderTable(); };
+      pg.appendChild(b);
+    }
+  }
+
+  function clearDateFilter() {
+    document.getElementById('fromDate').value = '';
+    document.getElementById('toDate').value   = '';
+    currentPage = 1;
+    renderTable();
+  }
+
+  document.getElementById('fromDate').addEventListener('change',  () => { currentPage=1; renderTable(); });
+  document.getElementById('toDate').addEventListener('change',    () => { currentPage=1; renderTable(); });
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage=1; renderTable(); });
+
+  // ── Column sort ──
+  let sortCol = null, sortDir = 1;
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = parseInt(th.dataset.col);
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = 1; }
+      document.querySelectorAll('th.sortable').forEach(t => t.classList.remove('sort-asc','sort-desc'));
+      th.classList.add(sortDir === 1 ? 'sort-asc' : 'sort-desc');
+
+      allRows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        // Try date sort
+        const ad = new Date(av), bd = new Date(bv);
+        if (!isNaN(ad) && !isNaN(bd)) return (ad - bd) * sortDir;
+        return av.localeCompare(bv) * sortDir;
+      });
+      allRows.forEach(r => document.getElementById('cpBody').appendChild(r));
+      currentPage = 1;
+      renderTable();
+    });
+  });
+
+  renderTable();
+</script>
+
+{% endblock %}
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Complaints</title>#}
+{#  <!-- Bootstrap 5 CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h3 class="mb-4">My Sent Complaints</h3>#}
+{##}
+{#    <!-- Date Filter Inputs -->#}
+{#    <div class="row mb-3">#}
+{#      <div class="col-md-4">#}
+{#        <label for="fromDate" class="form-label">From Date</label>#}
+{#        <input type="date" id="fromDate" class="form-control">#}
+{#      </div>#}
+{#      <div class="col-md-4">#}
+{#        <label for="toDate" class="form-label">To Date</label>#}
+{#        <input type="date" id="toDate" class="form-control">#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Complaints Table -->#}
+{#    <div class="table-responsive">#}
+{#      <table class="table table-bordered table-hover" id="complaintTable">#}
+{#        <thead class="table-light">#}
+{#          <tr>#}
+{#            <th>Sl. No.</th>#}
+{#            <th>Date</th>#}
+{#            <th>From</th>#}
+{#            <th>Complaint</th>#}
+{#          </tr>#}
+{#        </thead>#}
+{#        <tbody>#}
+{#          <!-- Sample Data Rows -->#}
+{#          {% for i in data %}#}
+{#          <tr>#}
+{#            <td>{{ forloop.counter }}</td>#}
+{#            <td>{{ i.date }}</td>#}
+{#            <td>{{ i.USER.name }}</td>#}
+{#            <td>{{ i.complaint }}</td>#}
+{#          </tr>#}
+{#         {% endfor %}#}
+{#          <!-- Add more rows as needed -->#}
+{#        </tbody>#}
+{#      </table>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{##}
+{#  <script>#}
+{#    // Extend DataTables with custom date filtering#}
+{#    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {#}
+{#      const min = document.getElementById('fromDate').value;#}
+{#      const max = document.getElementById('toDate').value;#}
+{#      const dateStr = data[1]; // Date is column index 1#}
+{#      const date = new Date(dateStr);#}
+{##}
+{#      const minDate = min ? new Date(min) : null;#}
+{#      const maxDate = max ? new Date(max) : null;#}
+{##}
+{#      if ((!minDate || date >= minDate) && (!maxDate || date <= maxDate)) {#}
+{#        return true;#}
+{#      }#}
+{#      return false;#}
+{#    });#}
+{##}
+{#    // Initialize DataTable and bind filter events#}
+{#    $(document).ready(function () {#}
+{#      const table = $('#complaintTable').DataTable({#}
+{#        pageLength: 5#}
+{#      });#}
+{##}
+{#      $('#fromDate, #toDate').on('change', function () {#}
+{#        table.draw();#}
+{#      });#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}

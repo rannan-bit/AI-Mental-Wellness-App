@@ -1,0 +1,960 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    /* Movie accent — teal */
+    --movie: #3ABFB0;
+    --movie-dim: #27938A;
+    --movie-bg: rgba(58,191,176,0.10);
+    --movie-border: rgba(58,191,176,0.26);
+    /* Song accent — rose/coral */
+    --song: #E05C78;
+    --song-dim: #B83A54;
+    --song-bg: rgba(224,92,120,0.10);
+    --song-border: rgba(224,92,120,0.26);
+    /* Suggestion accent — amber/gold */
+    --sg: #C8922A;
+    --sg-dim: #9A6E1A;
+    --sg-bg: rgba(200,146,42,0.10);
+    --sg-border: rgba(200,146,42,0.26);
+  }
+
+  .sg-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh — warm amber/gold tones for suggestions ── */
+  .sg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(255,220,160,0.38) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(200,146,42,0.24)  0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(58,191,176,0.20)  0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(224,92,120,0.14)  0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(255,238,200,0.18) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .sg-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(200,146,42,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .sg-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .sg-orb-1 { width:440px;height:440px; background:rgba(255,220,160,0.40); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .sg-orb-2 { width:300px;height:300px; background:rgba(200,146,42,0.26);  top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .sg-orb-3 { width:260px;height:260px; background:rgba(58,191,176,0.20);  bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .sg-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1280px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(200,146,42,0.07), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .sg-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .sg-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .sg-breadcrumb a { color: var(--sg); text-decoration:none; font-weight:500; }
+  .sg-breadcrumb a:hover { text-decoration:underline; }
+  .sg-breadcrumb-sep { opacity:.4; }
+
+  .sg-topbar-right { display:flex; align-items:center; gap:10px; }
+  .sg-cms-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:var(--sg-bg); border:1px solid var(--sg-border);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--sg);
+  }
+  .sg-cms-dot {
+    width:7px;height:7px;border-radius:50%;background:var(--sg);
+    animation:cmsBlink 2.6s ease-in-out infinite;
+  }
+  @keyframes cmsBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Page header ── */
+  .sg-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .sg-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--sg); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .sg-eyebrow::before { content:''; width:16px; height:2px; background:var(--sg); border-radius:2px; }
+  .sg-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .sg-htitle em { color:var(--sg); font-style:italic; }
+  .sg-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .sg-stats {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .sg-stat {
+    border-radius:var(--r-lg); padding:16px 18px;
+    position:relative; overflow:hidden;
+    transition: transform .2s;
+  }
+  .sg-stat:hover { transform: translateY(-2px); }
+  .sg-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+    pointer-events:none;
+  }
+  .sg-stat::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    transform:scaleX(0); transition:transform .3s;
+  }
+  .sg-stat:hover::after { transform:scaleX(1); }
+  .sg-stat:nth-child(1)::after { background:var(--sg); }
+  .sg-stat:nth-child(2)::after { background:var(--movie); }
+  .sg-stat:nth-child(3)::after { background:var(--song); }
+  .sg-stat:nth-child(4)::after { background:var(--ap); }
+  .sg-stat:nth-child(5)::after { background:var(--ag); }
+
+  .sg-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .sg-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .sg-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .sg-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.11; }
+
+  .sg-stat:nth-child(1) { border-color:rgba(200,146,42,0.20);  } .sg-stat:nth-child(1) .sg-stat-val { color:var(--sg); }
+  .sg-stat:nth-child(2) { border-color:rgba(58,191,176,0.20);  } .sg-stat:nth-child(2) .sg-stat-val { color:var(--movie); }
+  .sg-stat:nth-child(3) { border-color:rgba(224,92,120,0.18);  } .sg-stat:nth-child(3) .sg-stat-val { color:var(--song); }
+  .sg-stat:nth-child(4) { border-color:rgba(124,111,205,0.18); } .sg-stat:nth-child(4) .sg-stat-val { color:var(--ap); }
+  .sg-stat:nth-child(5) { border-color:rgba(72,169,122,0.18);  } .sg-stat:nth-child(5) .sg-stat-val { color:var(--ag); }
+
+  /* ── Toolbar ── */
+  .sg-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .14s ease both;
+    flex-wrap: wrap;
+  }
+
+  .sg-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px;
+  }
+  .sg-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:var(--sg-bg); color:var(--sg); border:1px solid var(--sg-border);
+  }
+
+  .sg-filter-label {
+    font-size:.68rem; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+
+  /* Emotion filter chips */
+  .sg-chip {
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600;
+    padding:6px 13px; border-radius:20px;
+    background:rgba(255,255,255,0.45); border:1px solid rgba(200,146,42,0.14);
+    color:var(--ts); cursor:pointer; transition:all .18s; user-select:none;
+  }
+  .sg-chip:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .sg-chip .chip-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  /* Type tabs */
+  .sg-type-tabs { display:flex; gap:6px; }
+  .sg-type-tab {
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'DM Sans',sans-serif; font-size:.75rem; font-weight:600;
+    padding:7px 15px; border-radius:20px;
+    border:1px solid rgba(255,255,255,0.74);
+    background:rgba(255,255,255,0.45); color:var(--ts);
+    cursor:pointer; transition:all .18s; user-select:none;
+  }
+  .sg-type-tab:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .sg-type-tab.active.t-all   { background:var(--sg-bg);    color:var(--sg);    border-color:var(--sg-border); }
+  .sg-type-tab.active.t-movie { background:var(--movie-bg); color:var(--movie); border-color:var(--movie-border); }
+  .sg-type-tab.active.t-song  { background:var(--song-bg);  color:var(--song);  border-color:var(--song-border); }
+
+  .sg-spacer { flex:1; }
+
+  /* Search */
+  .sg-search-wrap { position:relative; }
+  .sg-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .sg-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(200,146,42,0.18);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:200px;
+  }
+  .sg-search::placeholder { color:var(--tm); }
+  .sg-search:focus { border-color:rgba(200,146,42,0.44); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(200,146,42,0.09); }
+
+  /* Add button */
+  .sg-add-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; font-weight:700;
+    padding:9px 18px; border-radius:10px;
+    background:var(--sg); color:#fff;
+    border:none; cursor:pointer; text-decoration:none;
+    transition:all .2s; letter-spacing:.02em;
+    box-shadow:0 4px 16px rgba(200,146,42,0.30);
+  }
+  .sg-add-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(200,146,42,0.40); background:var(--sg-dim); }
+
+  /* View toggle */
+  .sg-view-toggle { display:flex; gap:4px; }
+  .sg-view-btn {
+    width:32px; height:32px; border-radius:8px;
+    border:1px solid rgba(200,146,42,0.18);
+    background:rgba(255,255,255,0.45); color:var(--tm);
+    cursor:pointer; transition:all .18s;
+    display:flex; align-items:center; justify-content:center; font-size:.85rem;
+  }
+  .sg-view-btn:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .sg-view-btn.active { background:var(--sg-bg); color:var(--sg); border-color:var(--sg-border); }
+
+  /* ── SUGGESTION CARD GRID ── */
+  .sg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+    animation: fadeUp .5s .18s ease both;
+  }
+
+  .sg-card {
+    border-radius:var(--r-xl);
+    background:rgba(255,255,255,0.48);
+    border:1px solid rgba(255,255,255,0.74);
+    overflow:hidden;
+    transition:transform .28s cubic-bezier(.34,1.3,.64,1), box-shadow .28s, border-color .2s;
+    animation:cardIn .45s ease both;
+    box-shadow:0 4px 18px rgba(200,146,42,0.07);
+    position:relative;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .sg-card:hover {
+    transform:translateY(-5px);
+    box-shadow:0 14px 40px rgba(200,146,42,0.14), 0 0 0 1.5px rgba(200,146,42,0.20);
+    border-color:rgba(200,146,42,0.28);
+  }
+
+  /* Emotion color bar at top */
+  .sg-card-bar { height:4px; width:100%; }
+
+  /* Card top */
+  .sg-card-top {
+    padding:16px 18px 0;
+    display:flex; align-items:flex-start;
+    justify-content:space-between; gap:10px;
+  }
+
+  /* Type badge */
+  .sg-type-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:.68rem; font-weight:700; padding:4px 10px;
+    border-radius:7px; letter-spacing:.05em; text-transform:uppercase;
+    flex-shrink:0; border:1px solid;
+  }
+  .sg-type-badge.movie { background:var(--movie-bg); color:var(--movie); border-color:var(--movie-border); }
+  .sg-type-badge.song  { background:var(--song-bg);  color:var(--song);  border-color:var(--song-border); }
+
+  /* Emotion chip */
+  .sg-emo-chip-card {
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:.68rem; font-weight:600; padding:4px 10px;
+    border-radius:20px; text-transform:capitalize; letter-spacing:.03em;
+    background:rgba(255,255,255,0.72); border:1px solid rgba(255,255,255,0.85);
+    backdrop-filter:blur(8px);
+    box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+  .sg-emo-chip-card .edot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+  /* Card body */
+  .sg-card-body { padding:14px 18px 16px; }
+  .sg-card-name {
+    font-family:'Fraunces',serif; font-size:1.05rem; font-weight:400;
+    color:var(--tp); line-height:1.35; margin-bottom:6px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .sg-card-meta {
+    display:flex; align-items:center; gap:6px;
+    font-size:.72rem; color:var(--tm);
+  }
+
+  /* Card footer */
+  .sg-card-foot {
+    padding:12px 18px;
+    border-top:1px solid rgba(200,146,42,0.09);
+    display:flex; gap:7px; align-items:center;
+    background:rgba(255,255,255,0.25);
+  }
+  .sg-card-idx { font-size:.68rem; color:var(--tm); font-weight:600; letter-spacing:.04em; margin-right:auto; }
+
+  /* Action buttons */
+  .sg-btn {
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600;
+    padding:6px 11px; border-radius:8px; cursor:pointer;
+    transition:all .18s; text-decoration:none; letter-spacing:.01em; border:1px solid;
+  }
+  .sg-btn-view  { background:var(--sg-bg);    color:var(--sg);    border-color:var(--sg-border); }
+  .sg-btn-view:hover  { background:var(--sg); color:#fff; border-color:var(--sg); box-shadow:0 4px 14px rgba(200,146,42,0.30); }
+  .sg-btn-edit  { background:var(--movie-bg); color:var(--movie); border-color:var(--movie-border); }
+  .sg-btn-edit:hover  { background:var(--movie); color:#fff; border-color:var(--movie); box-shadow:0 4px 14px rgba(58,191,176,0.28); }
+  .sg-btn-del   { background:var(--song-bg);  color:var(--song);  border-color:var(--song-border); }
+  .sg-btn-del:hover   { background:var(--song); color:#fff; border-color:var(--song); box-shadow:0 4px 14px rgba(224,92,120,0.28); }
+
+  /* ── LANE VIEW ── */
+  .sg-lanes {
+    display:none;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    animation: fadeUp .5s .18s ease both;
+  }
+
+  .sg-lane { border-radius:var(--r-xl); overflow:hidden; }
+  .sg-lane-head {
+    padding:18px 22px;
+    border-bottom:1px solid rgba(255,255,255,0.60);
+    display:flex; align-items:center; gap:12px;
+  }
+  .sg-lane-head-icon {
+    width:36px; height:36px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+    background:rgba(255,255,255,0.50); border:1px solid rgba(255,255,255,0.80);
+  }
+  .sg-lane-head-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+  }
+  .sg-lane-count { font-size:.72rem; color:var(--tm); margin-left:auto; font-weight:600; letter-spacing:.04em; }
+
+  .sg-lane-body {
+    padding:14px; display:flex; flex-direction:column; gap:8px;
+    max-height:600px; overflow-y:auto;
+  }
+  .sg-lane-body::-webkit-scrollbar { width:4px; }
+  .sg-lane-body::-webkit-scrollbar-track { background:transparent; }
+  .sg-lane-body::-webkit-scrollbar-thumb { background:rgba(200,146,42,0.20); border-radius:2px; }
+
+  .sg-lane-row {
+    background:rgba(255,255,255,0.55);
+    border:1px solid rgba(255,255,255,0.80);
+    border-radius:var(--r-md); padding:12px 14px;
+    display:flex; align-items:center; gap:12px;
+    transition:all .18s;
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  }
+  .sg-lane-row:hover { background:rgba(255,255,255,0.80); transform:translateX(3px); }
+
+  .sg-lane-row-icon {
+    width:36px; height:36px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.95rem;
+  }
+  .sg-lane-row-body { min-width:0; flex:1; }
+  .sg-lane-row-name { font-size:.86rem; font-weight:600; color:var(--tp); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sg-lane-row-emotion { font-size:.7rem; color:var(--tm); margin-top:2px; text-transform:capitalize; }
+  .sg-lane-row-actions { display:flex; gap:5px; flex-shrink:0; }
+
+  /* ── TABLE VIEW ── */
+  .sg-table-wrap {
+    display:none; border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .18s ease both;
+  }
+  table.sg-table { width:100%; border-collapse:collapse; }
+  table.sg-table thead tr { border-bottom:1px solid rgba(200,146,42,0.12); }
+  table.sg-table thead th {
+    padding:12px 16px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+  table.sg-table tbody tr {
+    border-bottom:1px solid rgba(200,146,42,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.sg-table tbody tr:hover { background:rgba(200,146,42,0.04); }
+  table.sg-table tbody tr:last-child { border-bottom:none; }
+  table.sg-table td { padding:13px 16px; font-size:.84rem; color:var(--ts); vertical-align:middle; }
+  table.sg-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+  .sg-tbl-name { font-weight:600; color:var(--tp); font-size:.88rem; }
+  .sg-tbl-actions { display:flex; gap:6px; }
+
+  /* ── Empty state ── */
+  .sg-empty {
+    grid-column:1/-1; text-align:center; padding:70px 32px;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .sg-empty-ico { font-size:3rem; opacity:.2; }
+  .sg-empty-txt { font-size:.85rem; color:var(--tm); }
+
+  /* ── Delete modal ── */
+  .sg-modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(20,20,40,0.45); backdrop-filter:blur(10px);
+    z-index:200; align-items:center; justify-content:center;
+  }
+  .sg-modal-overlay.open { display:flex; animation:fadeOv .22s ease; }
+  @keyframes fadeOv{from{opacity:0}to{opacity:1}}
+  .sg-modal {
+    border-radius:var(--r-xl); padding:36px;
+    max-width:420px; width:calc(100% - 40px);
+    text-align:center;
+    animation:modIn .3s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes modIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .sg-modal-ico {
+    width:64px; height:64px; border-radius:18px;
+    background:rgba(224,92,120,0.10); border:1px solid rgba(224,92,120,0.22);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 18px; font-size:1.8rem;
+  }
+  .sg-modal-title { font-family:'Fraunces',serif; font-weight:400; font-size:1.3rem; color:var(--tp); margin-bottom:8px; }
+  .sg-modal-msg   { font-size:.82rem; color:var(--ts); line-height:1.65; margin-bottom:26px; }
+  .sg-modal-btns  { display:flex; gap:10px; justify-content:center; }
+  .sg-modal-cancel {
+    font-family:'DM Sans',sans-serif; padding:10px 22px; border-radius:10px;
+    border:1px solid rgba(200,146,42,0.22); background:transparent;
+    color:var(--ts); font-size:.84rem; font-weight:600; cursor:pointer; transition:all .15s;
+  }
+  .sg-modal-cancel:hover { border-color:var(--tm); color:var(--tp); }
+  .sg-modal-confirm {
+    font-family:'DM Sans',sans-serif; padding:10px 26px; border-radius:10px;
+    border:none; background:var(--ar); color:#fff;
+    font-size:.84rem; font-weight:700; cursor:pointer; transition:all .15s;
+  }
+  .sg-modal-confirm:hover { background:#c8324e; box-shadow:0 4px 16px rgba(224,92,120,0.35); }
+
+  /* ── Toast ── */
+  .sg-toast {
+    position:fixed; bottom:32px; right:32px;
+    background:rgba(255,255,255,0.88); backdrop-filter:blur(20px);
+    border:1px solid rgba(200,146,42,0.22);
+    border-radius:14px; padding:12px 18px; font-size:.82rem; font-weight:500;
+    color:var(--tp); display:flex; align-items:center; gap:10px;
+    z-index:400; transform:translateY(80px); opacity:0;
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 8px 32px rgba(0,0,0,0.10);
+  }
+  .sg-toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:1100px){ .sg-stats{grid-template-columns:repeat(3,1fr);} }
+  @media(max-width:900px){
+    .sg-page{padding:24px 14px 60px;}
+    .sg-stats{grid-template-columns:repeat(2,1fr);}
+    .sg-toolbar{gap:8px;}
+    .sg-search{width:150px;}
+    .sg-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));}
+    .sg-lanes{grid-template-columns:1fr;}
+  }
+  @media(max-width:560px){
+    .sg-stats{grid-template-columns:1fr 1fr;}
+    .sg-grid{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="sg-wrap">
+  <div class="sg-mesh"></div>
+  <div class="sg-dots"></div>
+  <div class="sg-orb sg-orb-1"></div>
+  <div class="sg-orb sg-orb-2"></div>
+  <div class="sg-orb sg-orb-3"></div>
+
+  <div class="sg-page">
+
+    <!-- Topbar -->
+    <div class="sg-topbar">
+      <div class="sg-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="sg-breadcrumb-sep">›</span>
+        <span>Content</span>
+        <span class="sg-breadcrumb-sep">›</span>
+        <span>Suggestions</span>
+      </div>
+      <div class="sg-topbar-right">
+        <span class="sg-cms-badge"><span class="sg-cms-dot"></span>Emotion CMS</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="sg-header">
+      <div class="sg-eyebrow">Emotion-Mapped · Movies &amp; Songs</div>
+      <h1 class="sg-htitle">Emotion <em>Suggestions</em></h1>
+      <p class="sg-hsub">Manage movies and songs mapped to emotional states in Healify's recommendation engine.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="sg-stats">
+      <div class="sg-stat glass">
+        <div class="sg-stat-label">Total</div>
+        <div class="sg-stat-val" id="sTotal">—</div>
+        <div class="sg-stat-sub">All suggestions</div>
+        <span class="sg-stat-ico">✨</span>
+      </div>
+      <div class="sg-stat glass">
+        <div class="sg-stat-label">Movies</div>
+        <div class="sg-stat-val" id="sMovies">—</div>
+        <div class="sg-stat-sub">Film suggestions</div>
+        <span class="sg-stat-ico">🎬</span>
+      </div>
+      <div class="sg-stat glass">
+        <div class="sg-stat-label">Songs</div>
+        <div class="sg-stat-val" id="sSongs">—</div>
+        <div class="sg-stat-sub">Music suggestions</div>
+        <span class="sg-stat-ico">🎵</span>
+      </div>
+      <div class="sg-stat glass">
+        <div class="sg-stat-label">Emotions</div>
+        <div class="sg-stat-val" id="sEmotions">—</div>
+        <div class="sg-stat-sub">Unique categories</div>
+        <span class="sg-stat-ico">🧠</span>
+      </div>
+      <div class="sg-stat glass">
+        <div class="sg-stat-label">Showing</div>
+        <div class="sg-stat-val" id="sShown">—</div>
+        <div class="sg-stat-sub">Current filter</div>
+        <span class="sg-stat-ico">👁</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="sg-toolbar" id="toolbar">
+      <div class="sg-toolbar-title">
+        Suggestion Library
+        <span class="sg-count-pill" id="countPill">{{ data|length }}</span>
+      </div>
+
+      <!-- Type tabs -->
+      <div class="sg-type-tabs">
+        <button class="sg-type-tab active t-all" id="tabAll" onclick="setType('all')">✨ All</button>
+        <button class="sg-type-tab t-movie" id="tabMovie" onclick="setType('movie')">🎬 Movies</button>
+        <button class="sg-type-tab t-song"  id="tabSong"  onclick="setType('song')">🎵 Songs</button>
+      </div>
+
+      <span class="sg-filter-label">Emotion:</span>
+      <button class="sg-chip active" data-emo="all" id="chipAll">
+        <span class="chip-dot" style="background:var(--sg)"></span>All
+      </button>
+      <!-- Emotion chips injected by JS -->
+
+      <span class="sg-spacer"></span>
+
+      <div class="sg-search-wrap">
+        <span class="sg-search-ico">🔍</span>
+        <input class="sg-search" id="searchInput" type="text" placeholder="Search name or emotion…">
+      </div>
+      <a href="/myapp/addsuggestions" class="sg-add-btn">＋ Add Suggestion</a>
+
+      <div class="sg-view-toggle">
+        <button class="sg-view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid">⊞</button>
+        <button class="sg-view-btn" id="laneViewBtn"  onclick="setView('lane')"  title="Lanes">⬛⬛</button>
+        <button class="sg-view-btn" id="tableViewBtn" onclick="setView('table')" title="Table">☰</button>
+      </div>
+    </div>
+
+    <!-- ── GRID VIEW ── -->
+    <div class="sg-grid" id="gridView">
+      {% for i in data %}
+      <div class="sg-card"
+           data-type="{{ i.type|lower }}"
+           data-emo="{{ i.emotion|lower }}"
+           data-name="{{ i.name|lower }}"
+           style="animation-delay:{{ forloop.counter0 }}4ms">
+
+        <div class="sg-card-bar" data-emo="{{ i.emotion }}"></div>
+
+        <div class="sg-card-top">
+          <span class="sg-type-badge {% if i.type == 'Movie' %}movie{% else %}song{% endif %}">
+            {% if i.type == 'Movie' %}🎬{% else %}🎵{% endif %} {{ i.type }}
+          </span>
+          <span class="sg-emo-chip-card" data-emo="{{ i.emotion }}">
+            <span class="edot"></span>{{ i.emotion }}
+          </span>
+        </div>
+
+        <div class="sg-card-body">
+          <div class="sg-card-name">{{ i.name }}</div>
+          <div class="sg-card-meta">🔗 Emotion-mapped suggestion</div>
+        </div>
+
+        <div class="sg-card-foot">
+          <span class="sg-card-idx">SG-{{ i.id|default:forloop.counter }}</span>
+          <a href="{{ i.link }}" target="_blank" rel="noopener" class="sg-btn sg-btn-view">↗ View</a>
+          <a href="/myapp/editsuggestions/{{ i.id }}" class="sg-btn sg-btn-edit">✏ Edit</a>
+          <button class="sg-btn sg-btn-del" onclick="confirmDelete('/myapp/deletesuggestions/{{ i.id }}','{{ i.name }}')">🗑 Delete</button>
+        </div>
+      </div>
+      {% empty %}
+      <div class="sg-empty">
+        <span class="sg-empty-ico">✨</span>
+        <span class="sg-empty-txt">No suggestions yet. Add your first one!</span>
+      </div>
+      {% endfor %}
+
+      <div class="sg-empty" id="emptyGrid" style="display:none">
+        <span class="sg-empty-ico">🔍</span>
+        <span class="sg-empty-txt">No suggestions match this filter.</span>
+      </div>
+    </div>
+
+    <!-- ── LANE VIEW ── -->
+    <div class="sg-lanes" id="laneView">
+
+      <!-- Movies lane -->
+      <div class="sg-lane glass">
+        <div class="sg-lane-head">
+          <div class="sg-lane-head-icon">🎬</div>
+          <div class="sg-lane-head-title" style="color:var(--movie)">Movies</div>
+          <span class="sg-lane-count" id="movieLaneCount">—</span>
+        </div>
+        <div class="sg-lane-body" id="movieLane">
+          {% for i in data %}{% if i.type == 'Movie' %}
+          <div class="sg-lane-row" data-emo="{{ i.emotion|lower }}" data-name="{{ i.name|lower }}">
+            <div class="sg-lane-row-icon" style="background:var(--movie-bg);border:1px solid var(--movie-border)">🎬</div>
+            <div class="sg-lane-row-body">
+              <div class="sg-lane-row-name">{{ i.name }}</div>
+              <div class="sg-lane-row-emotion" data-emo="{{ i.emotion }}">{{ i.emotion }}</div>
+            </div>
+            <div class="sg-lane-row-actions">
+              <a href="{{ i.link }}" target="_blank" class="sg-btn sg-btn-view" style="padding:5px 9px;font-size:.68rem">↗</a>
+              <a href="/myapp/editsuggestions/{{ i.id }}" class="sg-btn sg-btn-edit" style="padding:5px 9px;font-size:.68rem">✏</a>
+              <button class="sg-btn sg-btn-del" onclick="confirmDelete('/myapp/deletesuggestions/{{ i.id }}','{{ i.name }}')" style="padding:5px 9px;font-size:.68rem">🗑</button>
+            </div>
+          </div>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+
+      <!-- Songs lane -->
+      <div class="sg-lane glass">
+        <div class="sg-lane-head">
+          <div class="sg-lane-head-icon">🎵</div>
+          <div class="sg-lane-head-title" style="color:var(--song)">Songs</div>
+          <span class="sg-lane-count" id="songLaneCount">—</span>
+        </div>
+        <div class="sg-lane-body" id="songLane">
+          {% for i in data %}{% if i.type == 'Song' %}
+          <div class="sg-lane-row" data-emo="{{ i.emotion|lower }}" data-name="{{ i.name|lower }}">
+            <div class="sg-lane-row-icon" style="background:var(--song-bg);border:1px solid var(--song-border)">🎵</div>
+            <div class="sg-lane-row-body">
+              <div class="sg-lane-row-name">{{ i.name }}</div>
+              <div class="sg-lane-row-emotion" data-emo="{{ i.emotion }}">{{ i.emotion }}</div>
+            </div>
+            <div class="sg-lane-row-actions">
+              <a href="{{ i.link }}" target="_blank" class="sg-btn sg-btn-view" style="padding:5px 9px;font-size:.68rem">↗</a>
+              <a href="/myapp/editsuggestions/{{ i.id }}" class="sg-btn sg-btn-edit" style="padding:5px 9px;font-size:.68rem">✏</a>
+              <button class="sg-btn sg-btn-del" onclick="confirmDelete('/myapp/deletesuggestions/{{ i.id }}','{{ i.name }}')" style="padding:5px 9px;font-size:.68rem">🗑</button>
+            </div>
+          </div>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TABLE VIEW ── -->
+    <div class="sg-table-wrap glass" id="tableView">
+      <table class="sg-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Name</th>
+            <th>Emotion</th>
+            <th>Link</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr data-type="{{ i.type|lower }}" data-emo="{{ i.emotion|lower }}" data-name="{{ i.name|lower }}" style="animation-delay:{{ forloop.counter0 }}0ms">
+            <td>{{ forloop.counter }}</td>
+            <td>
+              <span class="sg-type-badge {% if i.type == 'Movie' %}movie{% else %}song{% endif %}">
+                {% if i.type == 'Movie' %}🎬{% else %}🎵{% endif %} {{ i.type }}
+              </span>
+            </td>
+            <td class="sg-tbl-name">{{ i.name }}</td>
+            <td>
+              <span class="sg-emo-chip-card" data-emo="{{ i.emotion }}">
+                <span class="edot"></span>{{ i.emotion }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ i.link }}" target="_blank" rel="noopener" class="sg-btn sg-btn-view">↗ View</a>
+            </td>
+            <td>
+              <div class="sg-tbl-actions">
+                <a href="/myapp/editsuggestions/{{ i.id }}" class="sg-btn sg-btn-edit">✏ Edit</a>
+                <button class="sg-btn sg-btn-del" onclick="confirmDelete('/myapp/deletesuggestions/{{ i.id }}','{{ i.name }}')">🗑 Delete</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Delete modal ── -->
+<div class="sg-modal-overlay glass" id="delModal" onclick="if(event.target===this)closeModal()">
+  <div class="sg-modal glass">
+    <div class="sg-modal-ico">🗑</div>
+    <div class="sg-modal-title">Delete Suggestion</div>
+    <div class="sg-modal-msg" id="delMsg">This suggestion will be permanently deleted and cannot be recovered.</div>
+    <div class="sg-modal-btns">
+      <button class="sg-modal-cancel" onclick="closeModal()">Keep It</button>
+      <button class="sg-modal-confirm" id="delBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="sg-toast" id="toast">
+  <span>✅</span>
+  <span id="toastMsg">Done</span>
+</div>
+
+<script>
+  // ── Emotion color map (using system palette) ──
+  const EMO = {
+    calm:      ['#3ABFB0','rgba(58,191,176,0.13)'],
+    joy:       ['#C8922A','rgba(200,146,42,0.13)'],
+    happy:     ['#C8922A','rgba(200,146,42,0.13)'],
+    happiness: ['#C8922A','rgba(200,146,42,0.13)'],
+    sad:       ['#4587D0','rgba(69,135,208,0.13)'],
+    sadness:   ['#4587D0','rgba(69,135,208,0.13)'],
+    anxiety:   ['#7C6FCD','rgba(124,111,205,0.13)'],
+    anxious:   ['#7C6FCD','rgba(124,111,205,0.13)'],
+    anger:     ['#E05C78','rgba(224,92,120,0.13)'],
+    angry:     ['#E05C78','rgba(224,92,120,0.13)'],
+    focus:     ['#48A97A','rgba(72,169,122,0.13)'],
+    stress:    ['#E8833A','rgba(232,131,58,0.13)'],
+    stressed:  ['#E8833A','rgba(232,131,58,0.13)'],
+    grief:     ['#9494B8','rgba(148,148,184,0.13)'],
+    fear:      ['#7C6FCD','rgba(124,111,205,0.13)'],
+    sleep:     ['#4587D0','rgba(69,135,208,0.13)'],
+    love:      ['#E05C78','rgba(224,92,120,0.13)'],
+    default:   ['#C8922A','rgba(200,146,42,0.13)']
+  };
+
+  function getEmoColors(emo) {
+    const k = (emo || '').toLowerCase().trim();
+    for (const [key, val] of Object.entries(EMO)) {
+      if (key !== 'default' && k.includes(key)) return val;
+    }
+    return EMO.default;
+  }
+
+  // ── Color all emotion chips ──
+  document.querySelectorAll('.sg-emo-chip-card[data-emo]').forEach(el => {
+    const [c, bg] = getEmoColors(el.dataset.emo);
+    el.style.color       = c;
+    el.style.borderColor = c + '44';
+    const dot = el.querySelector('.edot');
+    if (dot) dot.style.background = c;
+  });
+
+  // ── Color card bars ──
+  document.querySelectorAll('.sg-card-bar[data-emo]').forEach(bar => {
+    const [c] = getEmoColors(bar.dataset.emo);
+    bar.style.background = `linear-gradient(90deg, ${c}, ${c}60)`;
+  });
+
+  // ── Color lane row emotion text ──
+  document.querySelectorAll('.sg-lane-row-emotion[data-emo]').forEach(el => {
+    const [c] = getEmoColors(el.dataset.emo);
+    el.style.color = c;
+  });
+
+  // ── Stats ──
+  const allCards = Array.from(document.querySelectorAll('.sg-card[data-type]'));
+  const allRows  = Array.from(document.querySelectorAll('#tableView tbody tr[data-type]'));
+  const laneRows = Array.from(document.querySelectorAll('.sg-lane-row[data-emo]'));
+  const movieCount = allCards.filter(c => c.dataset.type === 'movie').length;
+  const songCount  = allCards.filter(c => c.dataset.type === 'song').length;
+  const emoSet = new Set(allCards.map(c => c.dataset.emo).filter(Boolean));
+
+  function animCount(id, n) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(n / 16));
+    const t = setInterval(() => { cur = Math.min(cur + step, n); el.textContent = cur; if (cur >= n) clearInterval(t); }, 42);
+  }
+  animCount('sTotal',    allCards.length);
+  animCount('sMovies',   movieCount);
+  animCount('sSongs',    songCount);
+  animCount('sEmotions', emoSet.size);
+  animCount('sShown',    allCards.length);
+
+  document.getElementById('movieLaneCount').textContent = `${movieCount} title${movieCount !== 1 ? 's' : ''}`;
+  document.getElementById('songLaneCount').textContent  = `${songCount} title${songCount !== 1 ? 's' : ''}`;
+
+  // ── Build emotion filter chips ──
+  const toolbar  = document.getElementById('toolbar');
+  const spacer   = toolbar.querySelector('.sg-spacer');
+  const chipAll  = document.getElementById('chipAll');
+
+  emoSet.forEach(emo => {
+    const [c] = getEmoColors(emo);
+    const btn = document.createElement('button');
+    btn.className = 'sg-chip';
+    btn.dataset.emo = emo;
+    btn.innerHTML = `<span class="chip-dot" style="background:${c}"></span>${emo.charAt(0).toUpperCase() + emo.slice(1)}`;
+    btn.addEventListener('click', () => activateEmo(btn));
+    toolbar.insertBefore(btn, spacer);
+  });
+
+  let curEmo = 'all', curType = 'all';
+
+  function activateEmo(btn) {
+    document.querySelectorAll('.sg-chip').forEach(b => {
+      b.classList.remove('active');
+      b.style.background = b.style.color = b.style.borderColor = '';
+    });
+    btn.classList.add('active');
+    const f = btn.dataset.emo;
+    if (f === 'all') {
+      btn.style.background  = 'var(--sg-bg)';
+      btn.style.color       = 'var(--sg)';
+      btn.style.borderColor = 'var(--sg-border)';
+    } else {
+      const [c, bg] = getEmoColors(f);
+      btn.style.background  = bg;
+      btn.style.color       = c;
+      btn.style.borderColor = c + '55';
+    }
+    curEmo = f;
+    applyFilters();
+  }
+  activateEmo(chipAll);
+
+  function setType(t) {
+    curType = t;
+    document.querySelectorAll('.sg-type-tab').forEach(b => {
+      b.classList.remove('active','t-all','t-movie','t-song');
+    });
+    const map = { all:'tabAll', movie:'tabMovie', song:'tabSong' };
+    const el = document.getElementById(map[t]);
+    el.classList.add('active', 't-' + t);
+    applyFilters();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+  function applyFilters() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    let vis = 0;
+
+    allCards.forEach(c => {
+      const ok = (curEmo === 'all' || c.dataset.emo === curEmo)
+               && (curType === 'all' || c.dataset.type === curType)
+               && (!q || c.dataset.name.includes(q) || c.dataset.emo.includes(q));
+      c.style.display = ok ? '' : 'none';
+      if (ok) vis++;
+    });
+
+    allRows.forEach(r => {
+      const ok = (curEmo === 'all' || r.dataset.emo === curEmo)
+               && (curType === 'all' || r.dataset.type === curType)
+               && (!q || r.dataset.name.includes(q) || r.dataset.emo.includes(q));
+      r.style.display = ok ? '' : 'none';
+    });
+
+    laneRows.forEach(r => {
+      const ok = (curEmo === 'all' || r.dataset.emo === curEmo)
+               && (!q || r.dataset.name.includes(q) || r.dataset.emo.includes(q));
+      r.style.display = ok ? '' : 'none';
+    });
+
+    document.getElementById('emptyGrid').style.display = vis === 0 ? 'flex' : 'none';
+    document.getElementById('sShown').textContent = vis;
+    document.getElementById('countPill').textContent = vis;
+  }
+
+  // ── View toggle ──
+  function setView(v) {
+    document.getElementById('gridView').style.display  = v === 'grid'  ? 'grid' : 'none';
+    document.getElementById('laneView').style.display  = v === 'lane'  ? 'grid' : 'none';
+    document.getElementById('tableView').style.display = v === 'table' ? ''     : 'none';
+    ['gridViewBtn','laneViewBtn','tableViewBtn'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    const map = { grid:'gridViewBtn', lane:'laneViewBtn', table:'tableViewBtn' };
+    document.getElementById(map[v]).classList.add('active');
+  }
+
+  // ── Delete modal ──
+  let pendingUrl = '';
+  function confirmDelete(url, name) {
+    pendingUrl = url;
+    document.getElementById('delMsg').textContent = `"${name}" will be permanently deleted and cannot be recovered. Are you sure?`;
+    document.getElementById('delModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('delModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('delBtn').addEventListener('click', () => {
+    closeModal();
+    document.getElementById('toastMsg').textContent = 'Suggestion deleted successfully';
+    document.getElementById('toast').classList.add('show');
+    setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+    setTimeout(() => window.location.href = pendingUrl, 900);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+{% endblock %}

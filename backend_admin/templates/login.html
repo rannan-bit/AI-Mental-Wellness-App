@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Healify</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,0,400;9..144,1,300;9..144,1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --surface: #F4F3FF;
+      --ap: #7C6FCD;
+      --ab: #4587D0;
+      --ag: #48A97A;
+      --ar: #E05C78;
+      --aa: #C8922A;
+      --tp: #24243A;
+      --ts: #5C5C80;
+      --tm: #9494B8;
+      --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+
+    /* ── Animated mesh ── */
+    .mc-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 62% 55% at  4%  6%,  rgba(179,168,240,0.54) 0%, transparent 66%),
+        radial-gradient(ellipse 50% 45% at 93% 8%,   rgba(155,196,230,0.44) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 50% at 12% 90%,  rgba(145,210,180,0.38) 0%, transparent 62%),
+        radial-gradient(ellipse 44% 40% at 84% 84%,  rgba(224,160,190,0.34) 0%, transparent 58%),
+        radial-gradient(ellipse 36% 30% at 52% 50%,  rgba(200,195,248,0.16) 0%, transparent 52%),
+        radial-gradient(ellipse 28% 24% at 68% 26%,  rgba(255,215,160,0.14) 0%, transparent 50%);
+      animation: meshPulse 22s ease-in-out infinite alternate;
+    }
+    @keyframes meshPulse {
+      0%   { opacity:.82; transform:scale(1);    }
+      100% { opacity:1;   transform:scale(1.02); }
+    }
+
+    .mc-dots {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(124,111,205,0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .mc-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(76px); mix-blend-mode: multiply; }
+    .mc-orb-1 { width:500px;height:500px; background:rgba(175,165,235,0.44); top:-130px; left:-110px; animation:oF1 14s ease-in-out infinite; }
+    .mc-orb-2 { width:360px;height:360px; background:rgba(150,192,228,0.36); bottom:-90px; right:-100px; animation:oF2 17s ease-in-out infinite; }
+    .mc-orb-3 { width:260px;height:260px; background:rgba(145,210,180,0.30); top:50%; left:58%; animation:oF3 12s ease-in-out infinite; }
+    .mc-orb-4 { width:200px;height:200px; background:rgba(255,200,155,0.24); top:15%; left:42%; animation:oF2 15s ease-in-out infinite reverse; }
+    @keyframes oF1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(24px,30px)} }
+    @keyframes oF2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-18px,22px)} }
+    @keyframes oF3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(14px,-22px)} }
+
+    /* ── Floating wellness words ── */
+    .mc-floaters { position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden; }
+    .mc-float-word {
+      position:absolute;
+      font-family:'Fraunces',serif;font-weight:300;font-style:italic;
+      color:rgba(124,111,205,0.065);user-select:none;white-space:nowrap;
+      animation:floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform:translateY(0) rotate(var(--rot)); opacity:0; }
+      8%   { opacity:1; }
+      92%  { opacity:1; }
+      100% { transform:translateY(-110px) rotate(var(--rot)); opacity:0; }
+    }
+
+    /* ── Main split card ── */
+    .mc-split {
+      position:relative;z-index:1;
+      display:grid;grid-template-columns:1fr 1fr;
+      max-width:980px;width:100%;margin:24px;
+      border-radius:var(--r-xl);overflow:hidden;
+      background:rgba(255,255,255,0.48);
+      backdrop-filter:blur(28px) saturate(1.65) brightness(1.04);
+      -webkit-backdrop-filter:blur(28px) saturate(1.65) brightness(1.04);
+      border:1px solid rgba(255,255,255,0.75);
+      box-shadow:0 20px 70px rgba(100,90,200,0.14), 0 1px 0 rgba(255,255,255,0.85) inset;
+      animation:cardIn .65s cubic-bezier(.22,.68,0,1.16) both;
+    }
+    @keyframes cardIn {
+      from{opacity:0;transform:translateY(26px) scale(.97);}
+      to{opacity:1;transform:translateY(0) scale(1);}
+    }
+
+    /* ── Shimmer bar ── */
+    .mc-bar {
+      position:absolute;top:0;left:0;right:0;height:4px;z-index:10;
+      background:linear-gradient(90deg,
+        #52B788 0%,#7BCED4 20%,#4587D0 38%,
+        #8B7FD4 56%,#C056A0 74%,#E8839A 90%,#52B788 100%);
+      background-size:200% 100%;animation:barRoll 7s linear infinite;
+    }
+    @keyframes barRoll{0%{background-position:0%}100%{background-position:200%}}
+
+    /* ── LEFT panel ── */
+    .mc-left {
+      padding:52px 44px;
+      display:flex;flex-direction:column;justify-content:space-between;
+      background:linear-gradient(160deg,
+        rgba(179,168,240,0.22) 0%,
+        rgba(145,210,180,0.14) 50%,
+        rgba(155,196,230,0.18) 100%);
+      border-right:1px solid rgba(255,255,255,0.55);
+      position:relative;overflow:hidden;
+    }
+
+    .mc-logo {
+      display:flex;align-items:center;gap:10px;margin-bottom:42px;
+    }
+    .mc-logo-icon {
+      width:40px;height:40px;border-radius:11px;
+      background:linear-gradient(135deg,#7C6FCD,#4587D0);
+      display:flex;align-items:center;justify-content:center;font-size:1.15rem;
+      box-shadow:0 4px 16px rgba(124,111,205,0.34);
+    }
+    .mc-logo-name {
+      font-family:'Fraunces',serif;font-weight:400;font-size:1.08rem;
+      color:var(--tp);letter-spacing:-.2px;
+    }
+    .mc-logo-name span{color:var(--ap);}
+
+    .mc-left-headline {
+      font-family:'Fraunces',serif;font-weight:300;font-size:2.05rem;
+      color:var(--tp);letter-spacing:-.5px;line-height:1.16;margin-bottom:14px;
+    }
+    .mc-left-headline em{color:var(--ap);font-style:italic;}
+    .mc-left-sub {
+      font-size:.83rem;color:var(--ts);line-height:1.72;max-width:275px;
+    }
+
+    /* Mood indicator row */
+    .mc-mood-row {
+      display:flex;align-items:center;gap:10px;
+      margin-top:28px;padding:14px 16px;border-radius:var(--r-md);
+      background:rgba(255,255,255,0.42);border:1px solid rgba(255,255,255,0.68);
+    }
+    .mc-mood-label{font-size:.7rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tm);}
+    .mc-moods{display:flex;gap:6px;margin-left:auto;}
+    .mc-mood{
+      width:32px;height:32px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:.95rem;
+      background:rgba(255,255,255,0.55);border:1.5px solid rgba(255,255,255,0.68);
+      cursor:pointer;transition:all .2s;
+    }
+    .mc-mood:hover{transform:scale(1.15);box-shadow:0 4px 12px rgba(124,111,205,0.18);}
+    .mc-mood.active{
+      background:linear-gradient(135deg,rgba(124,111,205,0.18),rgba(72,169,122,0.12));
+      border-color:rgba(124,111,205,0.3);
+      box-shadow:0 0 0 3px rgba(124,111,205,0.12);
+      transform:scale(1.12);
+    }
+
+    /* Illustration rings */
+    .mc-illustration{
+      margin-top:32px;position:relative;
+      display:flex;align-items:center;justify-content:center;height:134px;
+    }
+    .mc-illu-ring{
+      border-radius:50%;border:1.5px solid;position:absolute;
+      animation:ringPulse ease-in-out infinite;
+    }
+    @keyframes ringPulse{
+      0%,100%{transform:scale(1);opacity:var(--opa);}
+      50%{transform:scale(1.05);opacity:calc(var(--opa)*.55);}
+    }
+    .mc-illu-center{
+      width:86px;height:86px;border-radius:50%;position:relative;z-index:2;
+      background:linear-gradient(135deg,rgba(124,111,205,0.2),rgba(72,169,122,0.14));
+      border:1.5px solid rgba(255,255,255,0.65);
+      display:flex;align-items:center;justify-content:center;font-size:2.1rem;
+      box-shadow:0 8px 32px rgba(124,111,205,0.2);
+      animation:centerFloat 5s ease-in-out infinite;
+    }
+    @keyframes centerFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+    /* Feature pills */
+    .mc-features{display:flex;flex-direction:column;gap:10px;margin-top:28px;}
+    .mc-feat{
+      display:flex;align-items:center;gap:10px;padding:10px 13px;
+      border-radius:var(--r-md);
+      background:rgba(255,255,255,0.38);border:1px solid rgba(255,255,255,0.65);
+      animation:featIn .5s ease both;
+    }
+    .mc-feat:nth-child(1){animation-delay:.16s}
+    .mc-feat:nth-child(2){animation-delay:.24s}
+    .mc-feat:nth-child(3){animation-delay:.32s}
+    @keyframes featIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+    .mc-feat-ico{font-size:1rem;flex-shrink:0;}
+    .mc-feat-text{font-size:.75rem;color:var(--ts);line-height:1.5;}
+    .mc-feat-text strong{color:var(--tp);font-weight:600;display:block;}
+
+    /* ── RIGHT panel — form ── */
+    .mc-right{
+      padding:52px 46px;
+      display:flex;flex-direction:column;justify-content:center;
+    }
+
+    .mc-form-eyebrow{
+      font-size:.68rem;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;
+      color:var(--tm);margin-bottom:10px;
+      display:flex;align-items:center;gap:7px;
+    }
+    .mc-form-eyebrow::before{content:'';width:16px;height:2px;background:var(--ap);border-radius:2px;}
+
+    .mc-form-title{
+      font-family:'Fraunces',serif;font-weight:400;font-size:1.72rem;
+      color:var(--tp);letter-spacing:-.4px;margin-bottom:6px;
+    }
+    .mc-form-title em{color:var(--ap);font-style:italic;}
+    .mc-form-sub{
+      font-size:.8rem;color:var(--ts);line-height:1.65;margin-bottom:30px;
+    }
+
+    /* ── Fields ── */
+    .mc-field{margin-bottom:20px;animation:fieldIn .45s ease both;}
+    .mc-field:nth-child(1){animation-delay:.08s}
+    .mc-field:nth-child(2){animation-delay:.15s}
+    @keyframes fieldIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+
+    .mc-label-row{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+    }
+    .mc-label{font-size:.83rem;font-weight:600;color:var(--ts);}
+
+    .mc-input-wrap{position:relative;}
+    .mc-iico{
+      position:absolute;left:14px;top:50%;transform:translateY(-50%);
+      font-size:.88rem;color:var(--tm);pointer-events:none;transition:color .2s;
+    }
+    .mc-input-wrap:focus-within .mc-iico{color:var(--ap);}
+    .mc-eye-btn{
+      position:absolute;right:13px;top:50%;transform:translateY(-50%);
+      background:none;border:none;cursor:pointer;font-size:.88rem;
+      color:var(--tm);padding:2px;transition:color .18s;
+    }
+    .mc-eye-btn:hover{color:var(--ts);}
+    .mc-status-ico{
+      position:absolute;right:38px;top:50%;transform:translateY(-50%);
+      font-size:.82rem;pointer-events:none;opacity:0;transition:opacity .2s;
+    }
+    .mc-status-ico.show{opacity:1;}
+
+    .mc-input{
+      width:100%;padding:13px 44px 13px 42px;
+      font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--tp);
+      background:rgba(255,255,255,0.52);
+      border:1.5px solid rgba(124,111,205,0.17);
+      border-radius:var(--r-md);outline:none;transition:all .22s;
+      backdrop-filter:blur(8px);-webkit-appearance:none;
+    }
+    .mc-input::placeholder{color:var(--tm);font-weight:300;}
+    .mc-input:hover{border-color:rgba(124,111,205,0.32);background:rgba(255,255,255,0.7);}
+    .mc-input:focus{
+      border-color:var(--ap);background:rgba(255,255,255,0.9);
+      box-shadow:0 0 0 4px rgba(124,111,205,0.10);
+    }
+    .mc-input.valid{border-color:var(--ag);box-shadow:0 0 0 4px rgba(72,169,122,0.08);}
+    .mc-input.error{border-color:var(--ar);box-shadow:0 0 0 4px rgba(224,92,120,0.08);}
+
+    .mc-hint{
+      font-size:.7rem;color:var(--tm);margin-top:6px;padding-left:2px;
+      display:flex;align-items:center;gap:4px;transition:color .2s;
+      min-height:18px;
+    }
+    .mc-hint::before{content:'↳';}
+
+    /* Remember + forgot row */
+    .mc-remember-row{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:22px;margin-top:4px;
+    }
+    .mc-remember{display:flex;align-items:center;gap:8px;cursor:pointer;}
+    .mc-checkbox{
+      width:17px;height:17px;border-radius:5px;flex-shrink:0;
+      background:rgba(255,255,255,0.6);
+      border:1.5px solid rgba(124,111,205,0.22);
+      display:flex;align-items:center;justify-content:center;
+      transition:all .18s;cursor:pointer;
+    }
+    .mc-checkbox.checked{background:var(--ap);border-color:var(--ap);}
+    .mc-checkbox.checked::after{content:'✓';color:#fff;font-size:.62rem;font-weight:800;}
+    .mc-remember-label{font-size:.78rem;color:var(--ts);cursor:pointer;user-select:none;}
+    .mc-forgot{
+      font-size:.78rem;color:var(--ap);font-weight:500;
+      text-decoration:none;transition:opacity .18s;
+    }
+    .mc-forgot:hover{opacity:.7;text-decoration:underline;}
+
+    /* ── Error banner ── */
+    .mc-error-banner{
+      display:none;align-items:center;gap:10px;
+      padding:11px 14px;border-radius:var(--r-md);margin-bottom:18px;
+      background:rgba(224,92,120,0.1);border:1px solid rgba(224,92,120,0.22);
+      animation:shakeIn .4s ease;
+    }
+    @keyframes shakeIn{
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-6px)}
+      40%{transform:translateX(6px)}
+      60%{transform:translateX(-4px)}
+      80%{transform:translateX(4px)}
+    }
+    .mc-error-banner.show{display:flex;}
+    .mc-error-banner-text{font-size:.78rem;color:var(--ar);font-weight:500;}
+
+    /* ── Submit button ── */
+    .mc-btn-submit{
+      width:100%;padding:14px 24px;border-radius:var(--r-md);border:none;cursor:pointer;
+      background:linear-gradient(135deg,#7C6FCD 0%,#9B8FE0 38%,#4587D0 72%,#6EB5FF 100%);
+      background-size:200% 200%;
+      color:#fff;font-family:'DM Sans',sans-serif;font-size:.94rem;font-weight:600;
+      letter-spacing:.02em;
+      box-shadow:0 6px 22px rgba(124,111,205,0.34);
+      transition:all .25s;position:relative;overflow:hidden;
+      display:flex;align-items:center;justify-content:center;gap:9px;
+      animation:btnFlow 5s ease infinite;
+    }
+    @keyframes btnFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    .mc-btn-submit::after{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,0.16),transparent);
+      opacity:0;transition:opacity .2s;
+    }
+    .mc-btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,111,205,0.42);}
+    .mc-btn-submit:hover::after{opacity:1;}
+    .mc-btn-submit:active{transform:translateY(0);}
+    .mc-btn-submit:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+
+    .mc-spinner{
+      width:16px;height:16px;border-radius:50%;
+      border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;
+      animation:spin .7s linear infinite;display:none;flex-shrink:0;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── Divider ── */
+    .mc-divider{
+      display:flex;align-items:center;gap:12px;margin:20px 0;
+    }
+    .mc-divider-line{flex:1;height:1px;background:rgba(124,111,205,0.12);}
+    .mc-divider-txt{font-size:.7rem;color:var(--tm);white-space:nowrap;}
+
+    /* ── Footer links ── */
+    .mc-footer{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:2px;}
+    .mc-register-row{
+      font-size:.8rem;color:var(--ts);
+      display:flex;align-items:center;gap:5px;
+    }
+    .mc-register-link{
+      color:var(--ap);font-weight:600;text-decoration:none;transition:opacity .18s;
+    }
+    .mc-register-link:hover{opacity:.7;text-decoration:underline;}
+
+    /* ── Trust strip ── */
+    .mc-trust{
+      display:flex;align-items:center;justify-content:center;gap:16px;
+      margin-top:24px;padding-top:20px;
+      border-top:1px solid rgba(124,111,205,0.1);flex-wrap:wrap;
+    }
+    .mc-trust-item{
+      display:flex;align-items:center;gap:5px;
+      font-size:.67rem;color:var(--tm);
+    }
+    .mc-trust-item span:first-child{font-size:.8rem;}
+
+    /* ── Password strength bar ── */
+    .mc-strength{
+      display:none;margin-top:8px;
+    }
+    .mc-strength.show{display:block;}
+    .mc-strength-bar{
+      height:3px;border-radius:4px;background:rgba(124,111,205,0.12);
+      overflow:hidden;margin-bottom:4px;
+    }
+    .mc-strength-fill{
+      height:100%;border-radius:4px;transition:all .3s;width:0%;
+    }
+    .mc-strength-label{font-size:.67rem;color:var(--tm);}
+
+    @media(max-width:700px){
+      .mc-split{grid-template-columns:1fr;margin:16px;}
+      .mc-left{display:none;}
+      .mc-right{padding:44px 30px;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mc-mesh"></div>
+  <div class="mc-dots"></div>
+  <div class="mc-orb mc-orb-1"></div>
+  <div class="mc-orb mc-orb-2"></div>
+  <div class="mc-orb mc-orb-3"></div>
+  <div class="mc-orb mc-orb-4"></div>
+  <div class="mc-floaters" id="floaters"></div>
+
+  <div class="mc-split">
+    <div class="mc-bar"></div>
+
+    <!-- ── LEFT PANEL ── -->
+    <div class="mc-left">
+      <div>
+        <div class="mc-logo">
+          <div class="mc-logo-icon">🧠</div>
+          <span class="mc-logo-name">H<span>ealify</span> </span>
+        </div>
+        <h2 class="mc-left-headline">
+          Your mind<br>deserves <em>gentle</em><br>support.
+        </h2>
+        <p class="mc-left-sub">
+          Welcome back. Your wellness journey continues here — a safe, private space built around you.
+        </p>
+
+        <!-- Mood check-in -->
+        <div class="mc-mood-row">
+          <span class="mc-mood-label">How are you feeling?</span>
+          <div class="mc-moods" id="moodRow">
+            <div class="mc-mood" data-mood="😊" title="Good">😊</div>
+            <div class="mc-mood" data-mood="😌" title="Calm">😌</div>
+            <div class="mc-mood" data-mood="😐" title="Okay">😐</div>
+            <div class="mc-mood" data-mood="😔" title="Low">😔</div>
+            <div class="mc-mood" data-mood="😰" title="Anxious">😰</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abstract illustration -->
+      <div class="mc-illustration">
+        <div class="mc-illu-ring" style="width:130px;height:130px;border-color:rgba(124,111,205,0.13);--opa:.7;animation-duration:5.5s;"></div>
+        <div class="mc-illu-ring" style="width:104px;height:104px;border-color:rgba(72,169,122,0.17);--opa:.8;animation-duration:4s;animation-delay:.7s;"></div>
+        <div class="mc-illu-ring" style="width:76px;height:76px;border-color:rgba(69,135,208,0.15);--opa:.9;animation-duration:3.5s;animation-delay:1.3s;"></div>
+        <div class="mc-illu-center">🧘</div>
+      </div>
+
+      <!-- Feature list -->
+      <div class="mc-features">
+        <div class="mc-feat">
+          <span class="mc-feat-ico">🤖</span>
+          <div class="mc-feat-text">
+            <strong>AI-Powered Check-ins</strong>
+            Personalized insights based on your emotional patterns
+          </div>
+        </div>
+        <div class="mc-feat">
+          <span class="mc-feat-ico">🔒</span>
+          <div class="mc-feat-text">
+            <strong>Fully Private & Encrypted</strong>
+            Your data belongs to you — always
+          </div>
+        </div>
+        <div class="mc-feat">
+          <span class="mc-feat-ico">🌱</span>
+          <div class="mc-feat-text">
+            <strong>Progress at Your Pace</strong>
+            Calming exercises and guided wellness tools
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RIGHT PANEL ── -->
+    <div class="mc-right">
+      <div class="mc-form-eyebrow">Secure Sign In</div>
+      <h1 class="mc-form-title">Welcome <em>back</em></h1>
+      <p class="mc-form-sub">Sign in to continue your wellness journey. Take a breath — you're in a safe space.</p>
+
+      <!-- Error banner (shown if Django passes error) -->
+      <div class="mc-error-banner" id="errorBanner">
+        <span>⚠️</span>
+        <span class="mc-error-banner-text" id="errorText">Incorrect username or password. Please try again.</span>
+      </div>
+
+      <form action="/myapp/login_post/" method="post" id="loginForm" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="mc-field">
+          <div class="mc-label-row">
+            <label class="mc-label" for="usernameInput">Username</label>
+          </div>
+          <div class="mc-input-wrap">
+            <span class="mc-iico">👤</span>
+            <input
+              type="text" id="usernameInput" name="username"
+              class="mc-input"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+              oninput="validateUsername(this)">
+            <span class="mc-status-ico" id="userStatus"></span>
+          </div>
+          <div class="mc-hint" id="userHint"> </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mc-field">
+          <div class="mc-label-row">
+            <label class="mc-label" for="passwordInput">Password</label>
+          </div>
+          <div class="mc-input-wrap">
+            <span class="mc-iico">🔑</span>
+            <input
+              type="password" id="passwordInput" name="password"
+              class="mc-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+              oninput="validatePassword(this)">
+            <span class="mc-status-ico" id="passStatus"></span>
+            <button type="button" class="mc-eye-btn" id="eyeBtn" onclick="togglePassword()" title="Show / hide password">👁</button>
+          </div>
+          <!-- Strength bar (decorative for login) -->
+          <div class="mc-strength" id="strengthWrap">
+            <div class="mc-strength-bar">
+              <div class="mc-strength-fill" id="strengthFill"></div>
+            </div>
+            <span class="mc-strength-label" id="strengthLabel"></span>
+          </div>
+          <div class="mc-hint" id="passHint"> </div>
+        </div>
+
+        <!-- Remember + forgot -->
+        <div class="mc-remember-row">
+          <div class="mc-remember" onclick="toggleRemember()">
+            <div class="mc-checkbox" id="rememberBox"></div>
+            <span class="mc-remember-label">Remember me</span>
+          </div>
+          <a href="/myapp/and_forget_password/" class="mc-forgot">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="mc-btn-submit" id="submitBtn">
+          <span class="mc-spinner" id="spinner"></span>
+          <span id="btnText">✨ Sign In to Healify</span>
+        </button>
+      </form>
+        
+
+      <div class="mc-trust">
+        <div class="mc-trust-item"><span>🔒</span><span>End-to-end encrypted</span></div>
+        <div class="mc-trust-item"><span>🛡️</span><span>HIPAA compliant</span></div>
+        <div class="mc-trust-item"><span>🌿</span><span>No ads · ever</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Floating wellness words ──
+    const words = ['breathe','heal','calm','restore','mindful','peace','safe','grow','balance','thrive','hope','gentle'];
+    const floatCont = document.getElementById('floaters');
+    words.forEach(w => {
+      const el = document.createElement('span');
+      el.className = 'mc-float-word';
+      el.textContent = w;
+      const size  = 1.3 + Math.random() * 2.4;
+      const left  = 4  + Math.random() * 92;
+      const top   = 8  + Math.random() * 82;
+      const dur   = 20 + Math.random() * 22;
+      const delay = -(Math.random() * dur);
+      const rot   = (Math.random() - .5) * 14;
+      el.style.cssText = `font-size:${size}rem;left:${left}%;top:${top}%;--rot:${rot}deg;animation-duration:${dur}s;animation-delay:${delay}s;`;
+      floatCont.appendChild(el);
+    });
+
+    // ── Mood selector ──
+    document.querySelectorAll('.mc-mood').forEach(m => {
+      m.addEventListener('click', () => {
+        document.querySelectorAll('.mc-mood').forEach(x => x.classList.remove('active'));
+        m.classList.add('active');
+      });
+    });
+
+    // ── Remember me toggle ──
+    let remembered = false;
+    function toggleRemember() {
+      remembered = !remembered;
+      document.getElementById('rememberBox').classList.toggle('checked', remembered);
+    }
+
+    // ── Password visibility toggle ──
+    let pwVisible = false;
+    function togglePassword() {
+      pwVisible = !pwVisible;
+      const inp = document.getElementById('passwordInput');
+      inp.type = pwVisible ? 'text' : 'password';
+      document.getElementById('eyeBtn').textContent = pwVisible ? '🙈' : '👁';
+    }
+
+    // ── Username validation ──
+    function validateUsername(input) {
+      const val = input.value.trim();
+      const status = document.getElementById('userStatus');
+      const hint   = document.getElementById('userHint');
+      input.classList.remove('valid','error');
+      status.classList.remove('show');
+      if (!val) { hint.textContent = ''; hint.style.color = ''; return; }
+      if (val.length >= 3) {
+        input.classList.add('valid');
+        status.textContent = '✅'; status.classList.add('show');
+        hint.textContent = 'Looking good!'; hint.style.color = 'var(--ag)';
+      } else {
+        input.classList.add('error');
+        status.textContent = '❌'; status.classList.add('show');
+        hint.textContent = 'Username must be at least 3 characters'; hint.style.color = 'var(--ar)';
+      }
+    }
+
+    // ── Password validation + strength ──
+    function validatePassword(input) {
+      const val    = input.value;
+      const hint   = document.getElementById('passHint');
+      const status = document.getElementById('passStatus');
+      const wrap   = document.getElementById('strengthWrap');
+      const fill   = document.getElementById('strengthFill');
+      const label  = document.getElementById('strengthLabel');
+
+      input.classList.remove('valid','error');
+      status.classList.remove('show');
+
+      if (!val) {
+        hint.textContent = ''; hint.style.color = '';
+        wrap.classList.remove('show'); return;
+      }
+
+      wrap.classList.add('show');
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const configs = [
+        { pct:'25%', color:'var(--ar)', lbl:'Weak' },
+        { pct:'50%', color:'var(--aa)', lbl:'Fair' },
+        { pct:'75%', color:'var(--ab)', lbl:'Good' },
+        { pct:'100%',color:'var(--ag)', lbl:'Strong' },
+      ];
+      const cfg = configs[Math.max(0, score - 1)];
+      fill.style.width = cfg.pct;
+      fill.style.background = cfg.color;
+      label.textContent = cfg.lbl;
+      label.style.color = cfg.color;
+
+      if (val.length >= 6) {
+        input.classList.add('valid');
+        status.textContent = '✅'; status.classList.add('show');
+        hint.textContent = 'Password entered'; hint.style.color = 'var(--ag)';
+      } else {
+        input.classList.add('error');
+        status.textContent = '❌'; status.classList.add('show');
+        hint.textContent = 'Password too short'; hint.style.color = 'var(--ar)';
+      }
+    }
+
+    // ── Form submit with loading state ──
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      const user = document.getElementById('usernameInput').value.trim();
+      const pass = document.getElementById('passwordInput').value;
+
+      if (!user || !pass) {
+        e.preventDefault();
+        const banner = document.getElementById('errorBanner');
+        document.getElementById('errorText').textContent = 'Please fill in all fields to continue.';
+        banner.classList.add('show');
+        return;
+      }
+
+      const btn     = document.getElementById('submitBtn');
+      const spinner = document.getElementById('spinner');
+      const btnText = document.getElementById('btnText');
+      btn.disabled  = true;
+      spinner.style.display = 'block';
+      btnText.textContent   = 'Signing in…';
+    });
+
+    // ── Show error banner if Django returns error param ──
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error')) {
+      document.getElementById('errorBanner').classList.add('show');
+    }
+  </script>
+</body>
+</html>
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Login Page</title>#}
+{#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">#}
+{#   #}
+{#</head>#}
+{#<body>#}
+{#    <div class="container">#}
+{#        <div class="row justify-content-center">#}
+{#            <div class="col-md-6">#}
+{#                <h2 class="text-center">Login</h2>#}
+{#                <form action="/myapp/login_post/" method="post">#}
+{#                    {% csrf_token %}#}
+{#                    <div class="form-group">#}
+{#                        <label for="username">Username</label>#}
+{#                        <input type="text" class="form-control" name="username" placeholder="Enter your username" required>#}
+{#                    </div>#}
+{#                    <div class="form-group">#}
+{#                        <label for="password">Password</label>#}
+{#                        <input type="password" class="form-control" name="password" placeholder="Enter your password" required>#}
+{#                    </div>#}
+{#                    <button type="submit" class="btn btn-primary btn-block">Login</button>#}
+{#                </form>#}
+{#                <div class="text-center mt-3">#}
+{#                    <a href="/myapp/and_forget_password/">Forgot Password?</a>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>#}
+{#    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>#}
+{#    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>#}
+{#</body>#}
+{#</html>#}

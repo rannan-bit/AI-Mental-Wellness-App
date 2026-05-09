@@ -1,0 +1,877 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+  }
+
+  .dr-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh ── */
+  .dr-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(155,196,230,0.46) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(145,210,180,0.42) 0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(179,168,240,0.34) 0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(155,218,200,0.30) 0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(200,235,248,0.18) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .dr-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(69,135,208,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .dr-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .dr-orb-1 { width:440px;height:440px; background:rgba(155,196,230,0.42); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .dr-orb-2 { width:300px;height:300px; background:rgba(145,210,180,0.38); top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .dr-orb-3 { width:260px;height:260px; background:rgba(179,168,240,0.30); bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .dr-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1200px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(69,135,208,0.09), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .dr-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .dr-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .dr-breadcrumb a { color: var(--ab); text-decoration:none; font-weight:500; }
+  .dr-breadcrumb a:hover { text-decoration:underline; }
+  .dr-breadcrumb-sep { opacity:.4; }
+
+  .dr-topbar-right { display:flex; align-items:center; gap:10px; }
+  .dr-verified-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:rgba(72,169,122,0.12); border:1px solid rgba(72,169,122,0.24);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ag);
+  }
+  .dr-verified-dot {
+    width:7px;height:7px;border-radius:50%;background:var(--ag);
+    animation:vBlink 2.4s ease-in-out infinite;
+  }
+  @keyframes vBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Page header ── */
+  .dr-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .dr-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--ab); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .dr-eyebrow::before { content:''; width:16px; height:2px; background:var(--ab); border-radius:2px; }
+  .dr-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .dr-htitle em { color:var(--ab); font-style:italic; }
+  .dr-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .dr-stats {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .dr-stat {
+    border-radius:var(--r-lg); padding:16px 18px; position:relative; overflow:hidden;
+  }
+  .dr-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+    pointer-events:none;
+  }
+  .dr-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .dr-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .dr-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .dr-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.1; }
+
+  .dr-stat.tot  { border-color:rgba(69,135,208,0.18);  } .dr-stat.tot  .dr-stat-val { color:var(--ab); }
+  .dr-stat.male { border-color:rgba(124,111,205,0.18); } .dr-stat.male .dr-stat-val { color:var(--ap); }
+  .dr-stat.fem  { border-color:rgba(224,92,120,0.18);  } .dr-stat.fem  .dr-stat-val { color:var(--ar); }
+  .dr-stat.new  { border-color:rgba(72,169,122,0.18);  } .dr-stat.new  .dr-stat-val { color:var(--ag); }
+
+  /* ── Main card ── */
+  .dr-card {
+    border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .16s ease both;
+  }
+
+  /* Shimmer bar — blue/teal for healthcare */
+  .dr-bar {
+    height:4px;
+    background:linear-gradient(90deg,#4587D0,#52B4C8,#48A97A,#7C6FCD,#4587D0);
+    background-size:200% 100%;
+    animation:barRoll 7s linear infinite;
+  }
+  @keyframes barRoll{0%{background-position:0%}100%{background-position:200%}}
+
+  /* ── Toolbar ── */
+  .dr-toolbar {
+    padding:18px 24px 16px;
+    border-bottom:1px solid rgba(69,135,208,0.09);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .dr-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px; flex:1;
+  }
+  .dr-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:rgba(72,169,122,0.10); color:var(--ag);
+    border:1px solid rgba(72,169,122,0.20);
+  }
+
+  .dr-search-wrap { position:relative; }
+  .dr-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .dr-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(69,135,208,0.16);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:200px;
+  }
+  .dr-search::placeholder { color:var(--tm); }
+  .dr-search:focus { border-color:rgba(69,135,208,0.40); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(69,135,208,0.08); }
+
+  /* Gender filters */
+  .dr-filters { display:flex; gap:6px; }
+  .dr-pill {
+    padding:6px 13px; border-radius:20px; cursor:pointer;
+    font-size:.72rem; font-weight:600;
+    background:rgba(255,255,255,0.45); border:1px solid rgba(69,135,208,0.13);
+    color:var(--ts); transition:all .18s; user-select:none;
+  }
+  .dr-pill:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .dr-pill.active      { border-color:rgba(69,135,208,0.38); background:rgba(69,135,208,0.10); color:var(--ab); }
+  .dr-pill.active.male { border-color:rgba(124,111,205,0.38);background:rgba(124,111,205,0.10);color:var(--ap); }
+  .dr-pill.active.fem  { border-color:rgba(224,92,120,0.38); background:rgba(224,92,120,0.10); color:var(--ar); }
+
+  /* ── View toggle ── */
+  .dr-view-toggle { display:flex; gap:4px; }
+  .dr-view-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(69,135,208,0.14);
+    background:rgba(255,255,255,0.45); color:var(--tm);
+    cursor:pointer; transition:all .18s;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;
+  }
+  .dr-view-btn:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .dr-view-btn.active { background:rgba(69,135,208,0.12);color:var(--ab);border-color:rgba(69,135,208,0.28); }
+
+  /* ── TABLE VIEW ── */
+  .dr-table-wrap { overflow-x:auto; }
+  table.dr-table { width:100%; border-collapse:collapse; }
+
+  table.dr-table thead tr { border-bottom:1px solid rgba(69,135,208,0.10); }
+  table.dr-table thead th {
+    padding:12px 16px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+  table.dr-table tbody tr {
+    border-bottom:1px solid rgba(69,135,208,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.dr-table tbody tr:hover { background:rgba(69,135,208,0.04); }
+  table.dr-table tbody tr:last-child { border-bottom:none; }
+  table.dr-table td { padding:14px 16px; font-size:.84rem; color:var(--ts); vertical-align:middle; }
+  table.dr-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+
+  /* Doctor cell */
+  .dr-doctor-cell { display:flex; align-items:center; gap:12px; }
+  .dr-avatar-wrap { position:relative; flex-shrink:0; }
+  .dr-avatar {
+    width:42px;height:42px;border-radius:12px;object-fit:cover;
+    border:2px solid rgba(255,255,255,0.80);
+    box-shadow:0 3px 10px rgba(69,135,208,0.18);
+  }
+  .dr-avatar-placeholder {
+    width:42px;height:42px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.9rem;font-weight:700;color:#fff;
+    border:2px solid rgba(255,255,255,0.80);
+    box-shadow:0 3px 10px rgba(69,135,208,0.18);
+    flex-shrink:0;
+  }
+  .dr-verified-tick {
+    position:absolute;bottom:-3px;right:-3px;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--ag);border:2px solid #fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.44rem;color:#fff;font-weight:800;
+  }
+  .dr-name-text { font-size:.86rem; font-weight:600; color:var(--tp); }
+  .dr-name-id   { font-size:.68rem; color:var(--tm); margin-top:1px; }
+
+  /* Gender badge */
+  .dr-gender {
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 10px;border-radius:20px;
+    font-size:.71rem;font-weight:600;
+  }
+  .dr-gender.male { background:rgba(124,111,205,0.10);color:var(--ap);border:1px solid rgba(124,111,205,0.20); }
+  .dr-gender.fem  { background:rgba(224,92,120,0.10); color:var(--ar);border:1px solid rgba(224,92,120,0.20); }
+  .dr-gender.oth  { background:rgba(69,135,208,0.10); color:var(--ab);border:1px solid rgba(69,135,208,0.20); }
+
+  /* Contact cell */
+  .dr-contact-cell { display:flex; flex-direction:column; gap:2px; }
+  .dr-email { font-size:.8rem; color:var(--ab); font-weight:500; }
+  .dr-phone { font-size:.72rem; color:var(--tm); }
+
+  /* Location pill */
+  .dr-pin {
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:600;
+    background:rgba(200,146,42,0.10);color:var(--aa);
+    border:1px solid rgba(200,146,42,0.20);
+  }
+
+  /* DOB */
+  .dr-dob { font-size:.82rem; color:var(--ts); white-space:nowrap; }
+
+  /* ── CARD / GRID VIEW ── */
+  .dr-grid {
+    display:none;
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:16px; padding:24px;
+  }
+  .dr-grid.show { display:grid; }
+
+  .dr-doc-card {
+    border-radius:var(--r-lg);
+    background:rgba(255,255,255,0.42);
+    border:1px solid rgba(255,255,255,0.70);
+    padding:22px 20px 18px;
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center; gap:8px;
+    transition:all .22s;
+    animation:cardIn .5s ease both;
+    box-shadow:0 4px 18px rgba(69,135,208,0.07);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .dr-doc-card:hover { transform:translateY(-3px);box-shadow:0 10px 28px rgba(69,135,208,0.14); }
+
+  .dr-card-avatar-wrap { position:relative; margin-bottom:4px; }
+  .dr-card-avatar {
+    width:70px;height:70px;border-radius:50%;object-fit:cover;
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 4px 14px rgba(69,135,208,0.20);
+  }
+  .dr-card-avatar-placeholder {
+    width:70px;height:70px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;font-weight:700;color:#fff;
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 4px 14px rgba(69,135,208,0.20);
+  }
+  .dr-card-tick {
+    position:absolute;bottom:2px;right:2px;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--ag);border:2.5px solid #fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.52rem;color:#fff;font-weight:800;
+  }
+  .dr-card-name  { font-family:'Fraunces',serif;font-size:.98rem;font-weight:400;color:var(--tp); }
+  .dr-card-email { font-size:.73rem;color:var(--ab);font-weight:500; }
+  .dr-card-phone { font-size:.72rem;color:var(--tm); }
+  .dr-card-meta  { display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:4px; }
+
+  /* ── Table footer ── */
+  .dr-footer {
+    padding:15px 24px;
+    border-top:1px solid rgba(69,135,208,0.09);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .dr-footer-info { font-size:.74rem;color:var(--tm); }
+  .dr-footer-info strong { color:var(--ts); }
+  .dr-pagination { display:flex;gap:5px; }
+  .dr-pg-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(69,135,208,0.16);
+    background:rgba(255,255,255,0.45);color:var(--ts);
+    font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;
+    cursor:pointer;transition:all .18s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .dr-pg-btn:hover  { background:rgba(255,255,255,0.82);color:var(--tp); }
+  .dr-pg-btn.active { background:rgba(69,135,208,0.12);color:var(--ab);border-color:rgba(69,135,208,0.30); }
+
+  /* ── Empty ── */
+  .dr-empty {
+    padding:60px 24px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .dr-empty-ico { font-size:2.8rem;opacity:.22; }
+  .dr-empty-txt { font-size:.85rem;color:var(--tm); }
+
+  /* ── Profile modal ── */
+  .dr-modal-overlay {
+    position:fixed;inset:0;z-index:100;
+    background:rgba(20,30,50,0.40);
+    backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;
+  }
+  .dr-modal-overlay.show{display:flex;animation:fadeOv .22s ease;}
+  @keyframes fadeOv{from{opacity:0}to{opacity:1}}
+
+  .dr-modal {
+    border-radius:var(--r-xl);padding:0;
+    max-width:460px;width:calc(100% - 40px);
+    overflow:hidden;
+    animation:modIn .3s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes modIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+  .dr-modal-header {
+    padding:28px 28px 20px;
+    background:linear-gradient(135deg,rgba(69,135,208,0.12),rgba(72,169,122,0.08));
+    border-bottom:1px solid rgba(255,255,255,0.60);
+    display:flex;align-items:center;gap:16px;
+  }
+  .dr-modal-avatar {
+    width:68px;height:68px;border-radius:50%;object-fit:cover;
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 4px 14px rgba(69,135,208,0.22);
+    flex-shrink:0;
+  }
+  .dr-modal-avatar-ph {
+    width:68px;height:68px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.5rem;font-weight:700;color:#fff;
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 4px 14px rgba(69,135,208,0.22);
+    flex-shrink:0;
+  }
+  .dr-modal-name  { font-family:'Fraunces',serif;font-weight:400;font-size:1.2rem;color:var(--tp); }
+  .dr-modal-sub   { font-size:.76rem;color:var(--ts);margin-top:3px; }
+  .dr-modal-close {
+    margin-left:auto;width:30px;height:30px;border-radius:50%;
+    background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.70);
+    cursor:pointer;font-size:.9rem;color:var(--tm);
+    display:flex;align-items:center;justify-content:center;
+    transition:all .18s;flex-shrink:0;
+  }
+  .dr-modal-close:hover{background:rgba(255,255,255,0.90);color:var(--tp);}
+
+  .dr-modal-body { padding:22px 28px 26px; }
+  .dr-modal-grid {
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  }
+  .dr-modal-field {
+    padding:12px 14px;border-radius:var(--r-md);
+    background:rgba(255,255,255,0.40);border:1px solid rgba(255,255,255,0.65);
+  }
+  .dr-modal-field.full { grid-column:1/-1; }
+  .dr-mf-key { font-size:.68rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tm);margin-bottom:4px; }
+  .dr-mf-val { font-size:.84rem;font-weight:600;color:var(--tp); }
+
+  /* Avatar gradient colors */
+  .av-blue   { background:linear-gradient(135deg,#4587D0,#7BB8F0); }
+  .av-purple { background:linear-gradient(135deg,#7C6FCD,#A89AE8); }
+  .av-green  { background:linear-gradient(135deg,#48A97A,#72CCA0); }
+  .av-rose   { background:linear-gradient(135deg,#E05C78,#F0889A); }
+  .av-amber  { background:linear-gradient(135deg,#C8922A,#E8B258); }
+
+  @media(max-width:900px){
+    .dr-page{padding:24px 14px 60px;}
+    .dr-stats{grid-template-columns:repeat(2,1fr);}
+    .dr-toolbar{gap:10px;}
+    .dr-search{width:150px;}
+    table.dr-table thead th:nth-child(4),
+    table.dr-table td:nth-child(4) { display:none; }
+  }
+</style>
+
+<div class="dr-wrap">
+  <div class="dr-mesh"></div>
+  <div class="dr-dots"></div>
+  <div class="dr-orb dr-orb-1"></div>
+  <div class="dr-orb dr-orb-2"></div>
+  <div class="dr-orb dr-orb-3"></div>
+
+  <div class="dr-page">
+
+    <!-- Topbar -->
+    <div class="dr-topbar">
+      <div class="dr-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="dr-breadcrumb-sep">›</span>
+        <span>Doctors</span>
+        <span class="dr-breadcrumb-sep">›</span>
+        <span>Approved</span>
+      </div>
+      <div class="dr-topbar-right">
+        <span class="dr-verified-badge"><span class="dr-verified-dot"></span>Verified Practitioners</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="dr-header">
+      <div class="dr-eyebrow">Healthcare Network · Verified Doctors</div>
+      <h1 class="dr-htitle">Approved <em>Practitioners</em></h1>
+      <p class="dr-hsub">Verified mental health professionals approved to practice within the Healify platform.</p>
+    </div>
+
+    <!-- Stats -->
+{#    <div class="dr-stats">#}
+{#      <div class="dr-stat glass tot">#}
+{#        <div class="dr-stat-label">Total Doctors</div>#}
+{#        <div class="dr-stat-val" id="statTotal">—</div>#}
+{#        <div class="dr-stat-sub">Verified &amp; active</div>#}
+{#        <span class="dr-stat-ico">👨‍⚕️</span>#}
+{#      </div>#}
+{#      <div class="dr-stat glass male">#}
+{#        <div class="dr-stat-label">Male</div>#}
+{#        <div class="dr-stat-val" id="statMale">—</div>#}
+{#        <div class="dr-stat-sub">Male practitioners</div>#}
+{#        <span class="dr-stat-ico">♂️</span>#}
+{#      </div>#}
+{#      <div class="dr-stat glass fem">#}
+{#        <div class="dr-stat-label">Female</div>#}
+{#        <div class="dr-stat-val" id="statFem">—</div>#}
+{#        <div class="dr-stat-sub">Female practitioners</div>#}
+{#        <span class="dr-stat-ico">♀️</span>#}
+{#      </div>#}
+{#      <div class="dr-stat glass new">#}
+{#        <div class="dr-stat-label">Regions</div>#}
+{#        <div class="dr-stat-val" id="statRegions">—</div>#}
+{#        <div class="dr-stat-sub">Unique pincodes</div>#}
+{#        <span class="dr-stat-ico">📍</span>#}
+{#      </div>#}
+{#    </div>#}
+
+    <!-- Main card -->
+    <div class="dr-card glass">
+      <div class="dr-bar"></div>
+
+      <!-- Toolbar -->
+      <div class="dr-toolbar">
+        <div class="dr-toolbar-title">
+          Doctor Directory
+          <span class="dr-count-pill" id="countPill">{{ data|length }}</span>
+        </div>
+        <div class="dr-search-wrap">
+          <span class="dr-search-ico">🔍</span>
+          <input class="dr-search" id="searchInput" type="text" placeholder="Search name or email…">
+        </div>
+        <div class="dr-filters">
+          <span class="dr-pill active" data-filter="all">All</span>
+          <span class="dr-pill male"   data-filter="male">♂ Male</span>
+          <span class="dr-pill fem"    data-filter="female">♀ Female</span>
+        </div>
+        <div class="dr-view-toggle">
+          <button class="dr-view-btn active" id="tableViewBtn" onclick="setView('table')" title="Table view">☰</button>
+          <button class="dr-view-btn" id="gridViewBtn" onclick="setView('grid')" title="Card view">⊞</button>
+        </div>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div class="dr-table-wrap" id="tableView">
+        <table class="dr-table" id="doctorTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Doctor</th>
+              <th>Gender</th>
+              <th>Date of Birth</th>
+              <th>Contact</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="doctorBody">
+            {% for i in data %}
+            {% with gender_lower=i.gender|lower %}
+            <tr data-gender="{{ gender_lower }}"
+                data-name="{{ i.name|lower }}"
+                data-email="{{ i.email|lower }}"
+                style="animation-delay:{{ forloop.counter0 }}0ms"
+                onclick="openModal('{{ i.name }}','{{ i.gender }}','{{ i.dob }}','{{ i.email }}','{{ i.phone }}','{{ i.pin }}','{{ i.photo }}')"
+                style="cursor:pointer">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="dr-doctor-cell">
+                  <div class="dr-avatar-wrap">
+                    {% if i.photo %}
+                      <img src="{{ i.photo }}" class="dr-avatar" alt="{{ i.name }}">
+                    {% else %}
+                      <div class="dr-avatar-placeholder {% cycle 'av-blue' 'av-purple' 'av-green' 'av-rose' 'av-amber' %}">
+                        {{ i.name|slice:":1"|upper }}
+                      </div>
+                    {% endif %}
+                    <span class="dr-verified-tick">✓</span>
+                  </div>
+                  <div>
+                    <div class="dr-name-text">{{ i.name }}</div>
+                    <div class="dr-name-id">DR-{{ i.id|default:forloop.counter }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if gender_lower == 'male' %}
+                  <span class="dr-gender male">♂ Male</span>
+                {% elif gender_lower == 'female' %}
+                  <span class="dr-gender fem">♀ Female</span>
+                {% else %}
+                  <span class="dr-gender oth">⚧ {{ i.gender }}</span>
+                {% endif %}
+              </td>
+              <td><span class="dr-dob">{{ i.dob }}</span></td>
+              <td>
+                <div class="dr-contact-cell">
+                  <span class="dr-email">{{ i.email }}</span>
+                  <span class="dr-phone">📞 {{ i.phone }}</span>
+                </div>
+              </td>
+              <td><span class="dr-pin">📍 {{ i.pin }}</span></td>
+            </tr>
+            {% endwith %}
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="dr-empty">
+                  <span class="dr-empty-ico">👨‍⚕️</span>
+                  <span class="dr-empty-txt">No approved doctors found.</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GRID VIEW -->
+      <div class="dr-grid" id="gridView">
+        {% for i in data %}
+        {% with gender_lower=i.gender|lower %}
+        <div class="dr-doc-card"
+             data-gender="{{ gender_lower }}"
+             data-name="{{ i.name|lower }}"
+             data-email="{{ i.email|lower }}"
+             style="animation-delay:{{ forloop.counter0 }}0ms;cursor:pointer"
+             onclick="openModal('{{ i.name }}','{{ i.gender }}','{{ i.dob }}','{{ i.email }}','{{ i.phone }}','{{ i.pin }}','{{ i.photo }}')">
+          <div class="dr-card-avatar-wrap">
+            {% if i.photo %}
+              <img src="{{ i.photo }}" class="dr-card-avatar" alt="{{ i.name }}">
+            {% else %}
+              <div class="dr-card-avatar-placeholder {% cycle 'av-blue' 'av-purple' 'av-green' 'av-rose' 'av-amber' %}">
+                {{ i.name|slice:":1"|upper }}
+              </div>
+            {% endif %}
+            <span class="dr-card-tick">✓</span>
+          </div>
+          <div class="dr-card-name">{{ i.name }}</div>
+          <div class="dr-card-email">{{ i.email }}</div>
+          <div class="dr-card-phone">📞 {{ i.phone }}</div>
+          <div class="dr-card-meta">
+            {% if gender_lower == 'male' %}
+              <span class="dr-gender male">♂ Male</span>
+            {% elif gender_lower == 'female' %}
+              <span class="dr-gender fem">♀ Female</span>
+            {% else %}
+              <span class="dr-gender oth">⚧ {{ i.gender }}</span>
+            {% endif %}
+            <span class="dr-pin">📍 {{ i.pin }}</span>
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+
+      <!-- Footer -->
+      <div class="dr-footer">
+        <div class="dr-footer-info">
+          Showing <strong id="visibleCount">{{ data|length }}</strong> of <strong>{{ data|length }}</strong> doctors
+        </div>
+        <div class="dr-pagination" id="pagination"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Profile modal ── -->
+<div class="dr-modal-overlay" id="profileModal" onclick="if(event.target===this)closeModal()">
+  <div class="dr-modal glass">
+    <div class="dr-modal-header">
+      <div id="modalAvatarWrap"></div>
+      <div>
+        <div class="dr-modal-name" id="modalName"></div>
+        <div class="dr-modal-sub" id="modalSub"></div>
+      </div>
+      <button class="dr-modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="dr-modal-body">
+      <div class="dr-modal-grid">
+        <div class="dr-modal-field">
+          <div class="dr-mf-key">Gender</div>
+          <div class="dr-mf-val" id="mGender"></div>
+        </div>
+        <div class="dr-modal-field">
+          <div class="dr-mf-key">Date of Birth</div>
+          <div class="dr-mf-val" id="mDob"></div>
+        </div>
+        <div class="dr-modal-field full">
+          <div class="dr-mf-key">Email Address</div>
+          <div class="dr-mf-val" id="mEmail" style="color:var(--ab)"></div>
+        </div>
+        <div class="dr-modal-field">
+          <div class="dr-mf-key">Phone</div>
+          <div class="dr-mf-val" id="mPhone"></div>
+        </div>
+        <div class="dr-modal-field">
+          <div class="dr-mf-key">Pincode</div>
+          <div class="dr-mf-val" id="mPin"></div>
+        </div>
+        <div class="dr-modal-field full">
+          <div class="dr-mf-key">Verification Status</div>
+          <div class="dr-mf-val" style="color:var(--ag)">✅ Approved & Verified Practitioner</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Avatar color cycle ──
+  const avColors = ['av-blue','av-purple','av-green','av-rose','av-amber'];
+
+  // ── Stats ──
+  function calcStats() {
+    const rows = document.querySelectorAll('#doctorBody tr[data-gender]');
+    let tot=0, male=0, fem=0, pins=new Set();
+    rows.forEach(r => {
+      tot++;
+      if (r.dataset.gender==='male')   male++;
+      if (r.dataset.gender==='female') fem++;
+      const pin = r.querySelector('.dr-pin');
+      if (pin) pins.add(pin.textContent.replace(/📍\s*/,'').trim());
+    });
+    document.getElementById('statTotal').textContent   = tot;
+    document.getElementById('statMale').textContent    = male;
+    document.getElementById('statFem').textContent     = fem;
+    document.getElementById('statRegions').textContent = pins.size;
+  }
+  calcStats();
+
+  // ── View toggle ──
+  let currentView = 'table';
+  function setView(v) {
+    currentView = v;
+    document.getElementById('tableView').style.display = v==='table' ? '' : 'none';
+    document.getElementById('gridView').classList.toggle('show', v==='grid');
+    document.getElementById('tableViewBtn').classList.toggle('active', v==='table');
+    document.getElementById('gridViewBtn').classList.toggle('active',  v==='grid');
+    renderTable();
+  }
+
+  // ── Filter + search + pagination ──
+  const tableRows = Array.from(document.querySelectorAll('#doctorBody tr[data-gender]'));
+  const gridCards = Array.from(document.querySelectorAll('#gridView .dr-doc-card'));
+  let currentFilter = 'all', currentSearch = '', currentPage = 1;
+  const PER_PAGE = 10;
+
+  document.querySelectorAll('.dr-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.dr-pill').forEach(p =>
+        p.classList.remove('active','male','fem'));
+      const f = pill.dataset.filter;
+      pill.classList.add('active');
+      if (f==='male')   pill.classList.add('male');
+      if (f==='female') pill.classList.add('fem');
+      currentFilter = f; currentPage = 1; renderTable();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function(){
+    currentSearch = this.value.toLowerCase(); currentPage=1; renderTable();
+  });
+
+  function filterItem(el) {
+    const g = el.dataset.gender || '';
+    const n = el.dataset.name   || '';
+    const e = el.dataset.email  || '';
+    const mG = currentFilter==='all' || g===currentFilter;
+    const mS = !currentSearch || n.includes(currentSearch) || e.includes(currentSearch);
+    return mG && mS;
+  }
+
+  function renderTable() {
+    const filtered = tableRows.filter(filterItem);
+    const gFiltered = gridCards.filter(filterItem);
+    tableRows.forEach(r => r.style.display='none');
+    gridCards.forEach(c => c.style.display='none');
+
+    const total = filtered.length;
+    const pages = Math.max(1,Math.ceil(total/PER_PAGE));
+    if (currentPage>pages) currentPage=pages;
+    const slice = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+    slice.forEach((r,i) => { r.style.display=''; r.style.animationDelay=(i*.03)+'s'; });
+
+    // Grid: same filter, no pagination
+    gFiltered.forEach((c,i) => { c.style.display=''; c.style.animationDelay=(i*.04)+'s'; });
+
+    document.getElementById('visibleCount').textContent = slice.length;
+    document.getElementById('countPill').textContent    = total;
+    renderPagination(pages);
+  }
+
+  function renderPagination(pages) {
+    const pg = document.getElementById('pagination');
+    pg.innerHTML='';
+    for(let i=1;i<=pages;i++){
+      const b=document.createElement('button');
+      b.className='dr-pg-btn'+(i===currentPage?' active':'');
+      b.textContent=i;
+      b.onclick=()=>{ currentPage=i; renderTable(); };
+      pg.appendChild(b);
+    }
+  }
+  renderTable();
+
+  // ── Profile modal ──
+  function openModal(name,gender,dob,email,phone,pin,photo) {
+    document.getElementById('modalName').textContent = name;
+    document.getElementById('modalSub').textContent  = 'Verified Mental Health Professional';
+    document.getElementById('mGender').textContent = gender;
+    document.getElementById('mDob').textContent    = dob;
+    document.getElementById('mEmail').textContent  = email;
+    document.getElementById('mPhone').textContent  = phone;
+    document.getElementById('mPin').textContent    = pin;
+
+    const wrap = document.getElementById('modalAvatarWrap');
+    if (photo) {
+      wrap.innerHTML = `<img src="${photo}" class="dr-modal-avatar" alt="${name}">`;
+    } else {
+      const col = avColors[name.charCodeAt(0) % avColors.length];
+      wrap.innerHTML = `<div class="dr-modal-avatar-ph ${col}">${name[0].toUpperCase()}</div>`;
+    }
+    document.getElementById('profileModal').classList.add('show');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal() {
+    document.getElementById('profileModal').classList.remove('show');
+    document.body.style.overflow='';
+  }
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+
+{% endblock %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Approoved Doctors </title>#}
+{#  <!-- Bootstrap CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h2 class="mb-4">Approoved Doctors</h2>#}
+{#    <table id="registrationTable" class="table table-striped table-bordered">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>#</th>#}
+{#          <th>Name</th>#}
+{#          <th>Gender</th>#}
+{#          <th>DOB</th>#}
+{#          <th>Email</th>#}
+{#          <th>Phone</th>#}
+{#          <th>Pincode</th>#}
+{#          <th>Photo</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        <!-- Sample Data Row -->#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td> {{ i.name }}</td>#}
+{#          <td>{{ i.gender }}</td>#}
+{#          <td>{{ i.dob }}</td>#}
+{#          <td>{{ i.email }}</td>#}
+{#          <td>{{ i.phone }}</td>#}
+{#          <td>{{ i.pin }}</td>#}
+{#          <td><img src="{{ i.photo }}" class="img-thumbnail" width="50" /></td>#}
+{##}
+{##}
+{##}
+{##}
+{#        </tr>#}
+{#        {% endfor %}#}
+{##}
+{#        <!-- Add more rows dynamically from backend -->#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{##}
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{#  <script>#}
+{#    $(document).ready(function () {#}
+{#      $('#registrationTable').DataTable();#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}

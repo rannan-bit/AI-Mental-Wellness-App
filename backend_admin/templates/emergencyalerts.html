@@ -1,0 +1,654 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --crit: #FF4D6D;
+    --high: #E8833A;
+    --med:  #C8922A;
+    --low:  #48A97A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+  }
+
+  .ea-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh — alert-toned ── */
+  .ea-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(255,160,170,0.40) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(232,131,58,0.28)  0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(200,146,42,0.24)  0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(255,77,109,0.16)  0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(255,220,225,0.18) 0%, transparent 52%);
+    animation: meshPulse 18s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .ea-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255,77,109,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .ea-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .ea-orb-1 { width:440px;height:440px; background:rgba(255,160,170,0.40); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .ea-orb-2 { width:300px;height:300px; background:rgba(232,131,58,0.30);  top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .ea-orb-3 { width:260px;height:260px; background:rgba(200,146,42,0.24);  bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .ea-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1200px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(255,77,109,0.08), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .ea-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .ea-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .ea-breadcrumb a { color: var(--crit); text-decoration:none; font-weight:500; }
+  .ea-breadcrumb a:hover { text-decoration:underline; }
+  .ea-breadcrumb-sep { opacity:.4; }
+
+  .ea-topbar-right { display:flex; align-items:center; gap:10px; }
+
+  .ea-live-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:rgba(255,77,109,0.10); border:1px solid rgba(255,77,109,0.24);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--crit);
+  }
+  .ea-live-dot {
+    width:7px;height:7px;border-radius:50%;background:var(--crit);
+    animation:liveBlink 1.4s ease-in-out infinite;
+  }
+  @keyframes liveBlink{
+    0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,77,109,.5)}
+    50%{opacity:.4;box-shadow:0 0 0 4px rgba(255,77,109,0)}
+  }
+
+  .ea-clock-badge {
+    padding:5px 13px; border-radius:20px;
+    background:rgba(255,255,255,0.45); border:1px solid rgba(255,255,255,0.74);
+    font-size:.71rem; color:var(--ts); font-weight:600;
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  /* ── Page header ── */
+  .ea-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .ea-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--crit); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .ea-eyebrow::before { content:''; width:16px; height:2px; background:var(--crit); border-radius:2px; }
+  .ea-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .ea-htitle em { color:var(--crit); font-style:italic; }
+  .ea-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .ea-stats {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .ea-stat {
+    border-radius:var(--r-lg); padding:16px 18px;
+    position:relative; overflow:hidden;
+  }
+  .ea-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+    pointer-events:none;
+  }
+  .ea-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .ea-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .ea-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .ea-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.12; }
+
+  .ea-stat.sc   { border-color:rgba(255,77,109,0.22);  } .ea-stat.sc  .ea-stat-val { color:var(--crit); }
+  .ea-stat.sh   { border-color:rgba(232,131,58,0.20);  } .ea-stat.sh  .ea-stat-val { color:var(--high); }
+  .ea-stat.sp   { border-color:rgba(124,111,205,0.20); } .ea-stat.sp  .ea-stat-val { color:var(--ap);   }
+  .ea-stat.sr   { border-color:rgba(72,169,122,0.20);  } .ea-stat.sr  .ea-stat-val { color:var(--ag);   }
+
+  /* Pulsing critical stat */
+  .ea-stat.sc { animation: fadeUp .5s .10s ease both, critGlow 3s ease-in-out infinite; }
+  @keyframes critGlow {
+    0%,100%{ box-shadow:0 4px 18px rgba(255,77,109,0.06); }
+    50%    { box-shadow:0 4px 24px rgba(255,77,109,0.18); }
+  }
+
+  /* ── Main card ── */
+  .ea-card {
+    border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .16s ease both;
+  }
+
+  /* Shimmer bar — alert red → orange → amber */
+  .ea-bar {
+    height:4px;
+    background:linear-gradient(90deg,#FF4D6D,#E8833A,#C8922A,#7C6FCD,#FF4D6D);
+    background-size:200% 100%;
+    animation:barRoll 6s linear infinite;
+  }
+  @keyframes barRoll{0%{background-position:0%}100%{background-position:200%}}
+
+  /* ── Toolbar ── */
+  .ea-toolbar {
+    padding:18px 24px 16px;
+    border-bottom:1px solid rgba(255,77,109,0.09);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .ea-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px; flex:1;
+  }
+  .ea-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:rgba(255,77,109,0.10); color:var(--crit);
+    border:1px solid rgba(255,77,109,0.22);
+  }
+
+  .ea-search-wrap { position:relative; }
+  .ea-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .ea-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(255,77,109,0.16);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:200px;
+  }
+  .ea-search::placeholder { color:var(--tm); }
+  .ea-search:focus { border-color:rgba(255,77,109,0.40); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(255,77,109,0.08); }
+
+  /* Filter pills */
+  .ea-filters { display:flex; gap:6px; flex-wrap:wrap; }
+  .ea-pill {
+    padding:6px 13px; border-radius:20px; cursor:pointer;
+    font-size:.72rem; font-weight:600;
+    background:rgba(255,255,255,0.45); border:1px solid rgba(255,77,109,0.13);
+    color:var(--ts); transition:all .18s; user-select:none;
+  }
+  .ea-pill:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .ea-pill.active           { border-color:rgba(255,77,109,0.38);  background:rgba(255,77,109,0.10);  color:var(--crit); }
+  .ea-pill.active.f-all     { border-color:rgba(124,111,205,0.38); background:rgba(124,111,205,0.10); color:var(--ap); }
+  .ea-pill.active.f-high    { border-color:rgba(232,131,58,0.38);  background:rgba(232,131,58,0.10);  color:var(--high); }
+  .ea-pill.active.f-med     { border-color:rgba(200,146,42,0.38);  background:rgba(200,146,42,0.10);  color:var(--med); }
+  .ea-pill.active.f-low     { border-color:rgba(72,169,122,0.38);  background:rgba(72,169,122,0.10);  color:var(--low); }
+
+  /* ── TABLE ── */
+  .ea-table-wrap { overflow-x:auto; }
+  table.ea-table { width:100%; border-collapse:collapse; }
+
+  table.ea-table thead tr { border-bottom:1px solid rgba(255,77,109,0.10); }
+  table.ea-table thead th {
+    padding:12px 16px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap;
+  }
+  table.ea-table tbody tr {
+    border-bottom:1px solid rgba(255,77,109,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+    position:relative;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.ea-table tbody tr:hover { background:rgba(255,77,109,0.03); }
+  table.ea-table tbody tr:last-child { border-bottom:none; }
+  table.ea-table td { padding:14px 16px; font-size:.84rem; color:var(--ts); vertical-align:middle; }
+  table.ea-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+
+  /* Priority left border */
+  table.ea-table tbody tr.lvl-critical { border-left:3px solid var(--crit); }
+  table.ea-table tbody tr.lvl-high     { border-left:3px solid var(--high); }
+  table.ea-table tbody tr.lvl-medium   { border-left:3px solid var(--med);  }
+  table.ea-table tbody tr.lvl-low      { border-left:3px solid var(--low);  }
+
+  /* User cell */
+  .ea-user-cell { display:flex; align-items:center; gap:12px; }
+  .ea-avatar {
+    width:40px;height:40px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.88rem;font-weight:700;color:#fff;
+    border:2px solid rgba(255,255,255,0.80);
+    box-shadow:0 3px 10px rgba(0,0,0,0.12);
+  }
+  .ea-av-crit { background:linear-gradient(135deg,#FF4D6D,#FF8096); }
+  .ea-av-high { background:linear-gradient(135deg,#E8833A,#F0A868); }
+  .ea-av-med  { background:linear-gradient(135deg,#C8922A,#E0B458); }
+  .ea-av-low  { background:linear-gradient(135deg,#48A97A,#72CCA0); }
+  .ea-av-def  { background:linear-gradient(135deg,#7C6FCD,#A89AE8); }
+
+  .ea-user-name { font-size:.86rem; font-weight:600; color:var(--tp); }
+  .ea-user-id   { font-size:.68rem; color:var(--tm); margin-top:1px; }
+
+  /* Date cell */
+  .ea-date-cell { display:flex; flex-direction:column; gap:1px; }
+  .ea-date-main { font-size:.82rem; font-weight:500; color:var(--ts); }
+  .ea-date-time { font-size:.69rem; color:var(--tm); }
+
+  /* Level badge */
+  .ea-level {
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 12px;border-radius:20px;
+    font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .ea-level-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+  .ea-level.crit { background:rgba(255,77,109,0.12); color:var(--crit); border:1px solid rgba(255,77,109,0.24); }
+  .ea-level.crit .ea-level-dot { background:var(--crit); animation:dotPulse 1.5s infinite; }
+  .ea-level.high { background:rgba(232,131,58,0.12); color:var(--high); border:1px solid rgba(232,131,58,0.24); }
+  .ea-level.high .ea-level-dot { background:var(--high); }
+  .ea-level.med  { background:rgba(200,146,42,0.12); color:var(--med);  border:1px solid rgba(200,146,42,0.24); }
+  .ea-level.med  .ea-level-dot { background:var(--med); }
+  .ea-level.low  { background:rgba(72,169,122,0.12); color:var(--low);  border:1px solid rgba(72,169,122,0.24); }
+  .ea-level.low  .ea-level-dot { background:var(--low); }
+  @keyframes dotPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,77,109,.5)} 50%{opacity:.6;box-shadow:0 0 0 4px rgba(255,77,109,0)}}
+
+  /* Status badge */
+  .ea-status {
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 11px;border-radius:8px;
+    font-size:.71rem;font-weight:600;letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .ea-status.active   { background:rgba(255,77,109,0.10); color:var(--crit); border:1px solid rgba(255,77,109,0.20); }
+  .ea-status.pending  { background:rgba(124,111,205,0.10); color:var(--ap);  border:1px solid rgba(124,111,205,0.20); }
+  .ea-status.reviewed { background:rgba(69,135,208,0.10);  color:var(--ab);  border:1px solid rgba(69,135,208,0.20); }
+  .ea-status.resolved { background:rgba(72,169,122,0.10);  color:var(--ag);  border:1px solid rgba(72,169,122,0.20); }
+
+  /* Action buttons */
+  .ea-action-cell { display:flex; align-items:center; gap:7px; }
+  .ea-act-btn {
+    padding:6px 12px; border-radius:8px;
+    font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600;
+    cursor:pointer; border:none; transition:all .18s;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .ea-act-btn.view    { background:rgba(124,111,205,0.12); color:var(--ap); border:1px solid rgba(124,111,205,0.22); }
+  .ea-act-btn.view:hover { background:rgba(124,111,205,0.22); }
+  .ea-act-btn.resolve { background:rgba(72,169,122,0.10); color:var(--ag); border:1px solid rgba(72,169,122,0.22); }
+  .ea-act-btn.resolve:hover { background:var(--ag); color:#fff; border-color:var(--ag); }
+
+  /* ── Table footer ── */
+  .ea-footer {
+    padding:15px 24px;
+    border-top:1px solid rgba(255,77,109,0.09);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .ea-footer-info { font-size:.74rem;color:var(--tm); }
+  .ea-footer-info strong { color:var(--ts); }
+  .ea-pagination { display:flex;gap:5px; }
+  .ea-pg-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(255,77,109,0.16);
+    background:rgba(255,255,255,0.45);color:var(--ts);
+    font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;
+    cursor:pointer;transition:all .18s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ea-pg-btn:hover  { background:rgba(255,255,255,0.82);color:var(--tp); }
+  .ea-pg-btn.active { background:rgba(255,77,109,0.12);color:var(--crit);border-color:rgba(255,77,109,0.30); }
+
+  /* ── Empty state ── */
+  .ea-empty {
+    padding:60px 24px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .ea-empty-ico { font-size:2.8rem;opacity:.22; }
+  .ea-empty-txt { font-size:.85rem;color:var(--tm); }
+
+  /* ── AI Insight bar ── */
+  .ea-insight {
+    margin-top:20px; border-radius:var(--r-lg); padding:18px 22px;
+    background:rgba(255,255,255,0.45);
+    border:1px solid rgba(255,77,109,0.18);
+    display:flex; align-items:center; gap:16px;
+    box-shadow:0 4px 20px rgba(255,77,109,0.07), 0 1px 0 rgba(255,255,255,0.82) inset;
+    backdrop-filter:blur(20px);
+    animation: fadeUp .5s .26s ease both;
+  }
+  .ea-insight-icon { font-size:1.8rem;flex-shrink:0; }
+  .ea-insight-label {
+    font-size:.68rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--crit);margin-bottom:4px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .ea-insight-label::before { content:'';width:12px;height:2px;background:var(--crit);border-radius:2px; }
+  .ea-insight-text { font-size:.78rem;color:var(--ts);line-height:1.7; }
+  .ea-insight-text strong { color:var(--tp); }
+
+  @media(max-width:900px){
+    .ea-page{padding:24px 14px 60px;}
+    .ea-stats{grid-template-columns:repeat(2,1fr);}
+    .ea-toolbar{gap:10px;}
+    .ea-search{width:150px;}
+    table.ea-table thead th:nth-child(5),
+    table.ea-table td:nth-child(5) { display:none; }
+  }
+</style>
+
+<div class="ea-wrap">
+  <div class="ea-mesh"></div>
+  <div class="ea-dots"></div>
+  <div class="ea-orb ea-orb-1"></div>
+  <div class="ea-orb ea-orb-2"></div>
+  <div class="ea-orb ea-orb-3"></div>
+
+  <div class="ea-page">
+
+    <!-- Topbar -->
+    <div class="ea-topbar">
+      <div class="ea-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="ea-breadcrumb-sep">›</span>
+        <span>Emergency Alerts</span>
+      </div>
+      <div class="ea-topbar-right">
+        <span class="ea-live-badge"><span class="ea-live-dot"></span>AI Monitoring Live</span>
+        <span class="ea-clock-badge" id="liveClock">--:-- --</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="ea-header">
+      <div class="ea-eyebrow">AI Crisis Detection · Real-Time</div>
+      <h1 class="ea-htitle">Emergency <em>Alerts</em></h1>
+      <p class="ea-hsub">Real-time emotional crisis signals detected by MindCare AI — review and respond to flagged users promptly.</p>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="ea-stats">
+      <div class="ea-stat glass sc">
+        <div class="ea-stat-label">Critical</div>
+        <div class="ea-stat-val" id="statCrit">—</div>
+        <div class="ea-stat-sub">Immediate response needed</div>
+        <span class="ea-stat-ico">🚨</span>
+      </div>
+      <div class="ea-stat glass sh">
+        <div class="ea-stat-label">High Risk</div>
+        <div class="ea-stat-val" id="statHigh">—</div>
+        <div class="ea-stat-sub">Elevated concern level</div>
+        <span class="ea-stat-ico">⚠️</span>
+      </div>
+      <div class="ea-stat glass sp">
+        <div class="ea-stat-label">Pending Review</div>
+        <div class="ea-stat-val" id="statPend">—</div>
+        <div class="ea-stat-sub">Awaiting admin action</div>
+        <span class="ea-stat-ico">🕐</span>
+      </div>
+      <div class="ea-stat glass sr">
+        <div class="ea-stat-label">Resolved</div>
+        <div class="ea-stat-val" id="statReso">—</div>
+        <div class="ea-stat-sub">Handled &amp; closed</div>
+        <span class="ea-stat-ico">✅</span>
+      </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="ea-card glass">
+      <div class="ea-bar"></div>
+
+      <!-- Toolbar -->
+      <div class="ea-toolbar">
+        <div class="ea-toolbar-title">
+          Alert Feed
+          <span class="ea-count-pill" id="countPill">{{ data|length }}</span>
+        </div>
+        <div class="ea-search-wrap">
+          <span class="ea-search-ico">🔍</span>
+          <input class="ea-search" id="searchInput" type="text" placeholder="Search name or level…">
+        </div>
+        <div class="ea-filters">
+          <span class="ea-pill active f-all"  data-filter="all">All</span>
+          <span class="ea-pill"               data-filter="critical">🚨 Critical</span>
+          <span class="ea-pill f-high"         data-filter="high">⚠ High</span>
+          <span class="ea-pill f-med"          data-filter="medium">Medium</span>
+          <span class="ea-pill f-low"          data-filter="low">Low</span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="ea-table-wrap">
+        <table class="ea-table" id="alertTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Date &amp; Time</th>
+              <th>Emergency Level</th>
+{#              <th>Status</th>#}
+{#              <th>Actions</th>#}
+            </tr>
+          </thead>
+          <tbody id="alertBody">
+            {% for i in data %}
+            {% with lvl=i.level|lower stat=i.status|lower %}
+            <tr class="lvl-{{ lvl }}"
+                data-level="{{ lvl }}"
+                data-name="{{ i.USER.name|lower }}"
+                data-status="{{ stat }}"
+                style="animation-delay:{{ forloop.counter0 }}0ms">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="ea-user-cell">
+                  <div class="ea-avatar ea-av-{% if lvl == 'critical' %}crit{% elif lvl == 'high' %}high{% elif lvl == 'medium' %}med{% elif lvl == 'low' %}low{% else %}def{% endif %}">
+                    {{ i.USER.name|slice:":1"|upper }}
+                  </div>
+                  <div>
+                    <div class="ea-user-name">{{ i.USER.name }}</div>
+                    <div class="ea-user-id">User #{{ i.USER.id }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="ea-date-cell">
+                  <span class="ea-date-main">{{ i.date|date:"M d, Y" }}</span>
+                  <span class="ea-date-time">—</span>
+                </div>
+              </td>
+              <td>
+                {% if lvl == 'critical' %}
+                  <span class="ea-level crit"><span class="ea-level-dot"></span>Critical</span>
+                {% elif lvl == 'high' %}
+                  <span class="ea-level high"><span class="ea-level-dot"></span>High</span>
+                {% elif lvl == 'medium' %}
+                  <span class="ea-level med"><span class="ea-level-dot"></span>Medium</span>
+                {% else %}
+                  <span class="ea-level low"><span class="ea-level-dot"></span>Low</span>
+                {% endif %}
+              </td>
+{#              <td>#}
+{#                {% if stat == 'active' %}#}
+{#                  <span class="ea-status active">🔴 Active</span>#}
+{#                {% elif stat == 'pending' %}#}
+{#                  <span class="ea-status pending">🕐 Pending</span>#}
+{#                {% elif stat == 'reviewed' %}#}
+{#                  <span class="ea-status reviewed">👁 Reviewed</span>#}
+{#                {% else %}#}
+{#                  <span class="ea-status resolved">✅ Resolved</span>#}
+{#                {% endif %}#}
+{#              </td>#}
+{#              <td>#}
+{#                <div class="ea-action-cell">#}
+{#                  <button class="ea-act-btn view">👁 View</button>#}
+{#                  <button class="ea-act-btn resolve">✓ Resolve</button>#}
+{#                </div>#}
+{#              </td>#}
+            </tr>
+            {% endwith %}
+            {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="ea-empty">
+                  <span class="ea-empty-ico">🛡️</span>
+                  <span class="ea-empty-txt">No emergency alerts detected — all users are in a stable state.</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="ea-footer">
+        <div class="ea-footer-info">
+          Showing <strong id="visibleCount">{{ data|length }}</strong> of <strong>{{ data|length }}</strong> alerts
+        </div>
+        <div class="ea-pagination" id="pagination"></div>
+      </div>
+    </div>
+
+    <!-- AI Insight bar -->
+    <div class="ea-insight">
+      <span class="ea-insight-icon">🤖</span>
+      <div>
+        <div class="ea-insight-label">AI Pattern Insight</div>
+        <div class="ea-insight-text">
+          MindCare AI has flagged <strong id="insightCrit">—</strong> critical-level alerts in the current session.
+          Users showing <strong>critical</strong> signals should be contacted within 30 minutes.
+          <strong>Pending</strong> reviews older than 24 hours are automatically escalated.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Live clock ──
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveClock').textContent =
+      now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // ── Stats ──
+  function calcStats() {
+    const rows = document.querySelectorAll('#alertBody tr[data-level]');
+    let crit=0, high=0, pend=0, reso=0;
+    rows.forEach(r => {
+      if (r.dataset.level  === 'critical') crit++;
+      if (r.dataset.level  === 'high')     high++;
+      if (r.dataset.status === 'pending')  pend++;
+      if (r.dataset.status === 'resolved') reso++;
+    });
+    document.getElementById('statCrit').textContent    = crit;
+    document.getElementById('statHigh').textContent    = high;
+    document.getElementById('statPend').textContent    = pend;
+    document.getElementById('statReso').textContent    = reso;
+    document.getElementById('insightCrit').textContent = crit;
+  }
+  calcStats();
+
+  // ── Filter + search + pagination ──
+  const allRows = Array.from(document.querySelectorAll('#alertBody tr[data-level]'));
+  let currentFilter = 'all', currentSearch = '', currentPage = 1;
+  const PER_PAGE = 10;
+
+  document.querySelectorAll('.ea-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.ea-pill').forEach(p =>
+        p.classList.remove('active','f-all','f-high','f-med','f-low'));
+      const f = pill.dataset.filter;
+      pill.classList.add('active');
+      if (f === 'all')    pill.classList.add('f-all');
+      if (f === 'high')   pill.classList.add('f-high');
+      if (f === 'medium') pill.classList.add('f-med');
+      if (f === 'low')    pill.classList.add('f-low');
+      currentFilter = f; currentPage = 1; renderTable();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function(){
+    currentSearch = this.value.toLowerCase(); currentPage = 1; renderTable();
+  });
+
+  function filterRow(r) {
+    const lvl  = r.dataset.level || '';
+    const name = r.dataset.name  || '';
+    const mF   = currentFilter === 'all' || lvl === currentFilter;
+    const mS   = !currentSearch || name.includes(currentSearch) || lvl.includes(currentSearch);
+    return mF && mS;
+  }
+
+  function renderTable() {
+    const filtered = allRows.filter(filterRow);
+    allRows.forEach(r => r.style.display = 'none');
+
+    const total  = filtered.length;
+    const pages  = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > pages) currentPage = pages;
+    const slice  = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+    slice.forEach((r,i) => { r.style.display=''; r.style.animationDelay=(i*.03)+'s'; });
+
+    document.getElementById('visibleCount').textContent = slice.length;
+    document.getElementById('countPill').textContent    = total;
+    renderPagination(pages);
+  }
+
+  function renderPagination(pages) {
+    const pg = document.getElementById('pagination');
+    pg.innerHTML = '';
+    for(let i=1; i<=pages; i++){
+      const b = document.createElement('button');
+      b.className = 'ea-pg-btn' + (i===currentPage ? ' active' : '');
+      b.textContent = i;
+      b.onclick = () => { currentPage=i; renderTable(); };
+      pg.appendChild(b);
+    }
+  }
+  renderTable();
+</script>
+
+{% endblock %}

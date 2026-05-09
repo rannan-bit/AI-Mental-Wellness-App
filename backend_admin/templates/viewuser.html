@@ -1,0 +1,2017 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#<meta charset="UTF-8">#}
+{#<meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#<title>Healify — User Intelligence</title>#}
+{#<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400;600&display=swap" rel="stylesheet">#}
+{#<style>#}
+{#:root {#}
+{#  --plum-900: #0e0710;#}
+{#  --plum-800: #170d22;#}
+{#  --plum-700: #241235;#}
+{#  --plum-600: #321848;#}
+{#  --plum-500: #4a2065;#}
+{#  --plum-400: #6b3191;#}
+{#  --gold-400: #d4a843;#}
+{#  --gold-300: #e8c066;#}
+{#  --gold-200: #f0d48a;#}
+{#  --gold-glow: rgba(212,168,67,0.15);#}
+{#  --gold-glow-strong: rgba(212,168,67,0.35);#}
+{#  --text-primary: #f0e8d8;#}
+{#  --text-secondary: #b8a890;#}
+{#  --text-muted: #7a6a5a;#}
+{#  --card-bg: rgba(36,18,53,0.7);#}
+{#  --card-border: rgba(212,168,67,0.18);#}
+{#  --glass: rgba(255,255,255,0.03);#}
+{#  --rose: rgba(180,80,120,0.8);#}
+{#  --sky: rgba(80,140,200,0.8);#}
+{#}#}
+{##}
+{#* { margin:0; padding:0; box-sizing:border-box; }#}
+{##}
+{#body {#}
+{#  background: var(--plum-900);#}
+{#  color: var(--text-primary);#}
+{#  font-family: 'Josefin Sans', sans-serif;#}
+{#  font-weight: 300;#}
+{#  min-height: 100vh;#}
+{#  overflow-x: hidden;#}
+{#}#}
+{##}
+{#body::before {#}
+{#  content: '';#}
+{#  position: fixed; inset: 0;#}
+{#  background:#}
+{#    radial-gradient(ellipse 55% 45% at 10% 15%, rgba(74,32,101,0.55) 0%, transparent 60%),#}
+{#    radial-gradient(ellipse 45% 50% at 90% 85%, rgba(100,30,70,0.4) 0%, transparent 60%),#}
+{#    radial-gradient(ellipse 35% 35% at 55% 50%, rgba(212,168,67,0.04) 0%, transparent 60%);#}
+{#  pointer-events: none; z-index: 0;#}
+{#}#}
+{##}
+{#body::after {#}
+{#  content: '';#}
+{#  position: fixed; inset: 0;#}
+{#  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");#}
+{#  pointer-events: none; z-index: 0; opacity: 0.5;#}
+{#}#}
+{##}
+{#.wrapper { position: relative; z-index: 1; display: flex; min-height: 100vh; }#}
+{##}
+{#/* ─── SIDEBAR ─── */#}
+{#.sidebar {#}
+{#  width: 72px;#}
+{#  background: linear-gradient(180deg, rgba(23,13,34,0.97) 0%, rgba(14,7,16,0.99) 100%);#}
+{#  border-right: 1px solid rgba(212,168,67,0.1);#}
+{#  display: flex; flex-direction: column; align-items: center;#}
+{#  padding: 24px 0; gap: 6px;#}
+{#  position: fixed; top:0; left:0; bottom:0; z-index: 100;#}
+{#}#}
+{##}
+{#.sidebar-logo {#}
+{#  width: 40px; height: 40px;#}
+{#  background: linear-gradient(135deg, var(--plum-500), var(--gold-400));#}
+{#  border-radius: 12px;#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#  font-family: 'Cormorant Garamond', serif;#}
+{#  font-size: 20px; font-weight: 600; color: var(--plum-900);#}
+{#  margin-bottom: 24px;#}
+{#  box-shadow: 0 0 20px var(--gold-glow-strong);#}
+{#}#}
+{##}
+{#.nav-item {#}
+{#  width: 44px; height: 44px; border-radius: 10px;#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#  cursor: pointer; transition: all 0.3s;#}
+{#  color: var(--text-muted); font-size: 18px; position: relative;#}
+{#}#}
+{#.nav-item:hover { background: var(--gold-glow); color: var(--gold-400); }#}
+{#.nav-item.active {#}
+{#  background: var(--gold-glow); color: var(--gold-400);#}
+{#  box-shadow: 0 0 15px var(--gold-glow);#}
+{#}#}
+{#.nav-item.active::before {#}
+{#  content: '';#}
+{#  position: absolute; left: -1px; top: 50%; transform: translateY(-50%);#}
+{#  width: 3px; height: 60%; background: var(--gold-400);#}
+{#  border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--gold-400);#}
+{#}#}
+{##}
+{#/* ─── MAIN ─── */#}
+{#.main { margin-left: 72px; flex:1; padding: 32px 36px; }#}
+{##}
+{#/* ─── TOPBAR ─── */#}
+{#.topbar {#}
+{#  display: flex; align-items: center; justify-content: space-between;#}
+{#  margin-bottom: 32px; gap: 20px;#}
+{#}#}
+{#.page-title {#}
+{#  font-family: 'Cormorant Garamond', serif;#}
+{#  font-size: 2rem; font-weight: 300; letter-spacing: 0.05em;#}
+{#}#}
+{#.page-title span {#}
+{#  display: block; font-size: 0.7rem; font-family: 'Josefin Sans', sans-serif;#}
+{#  font-weight: 200; letter-spacing: 0.28em; color: var(--gold-400);#}
+{#  text-transform: uppercase; margin-bottom: 4px;#}
+{#}#}
+{##}
+{#.topbar-right { display: flex; align-items: center; gap: 12px; }#}
+{##}
+{#.search-wrap { position: relative; }#}
+{#.search-wrap input {#}
+{#  background: var(--card-bg);#}
+{#  border: 1px solid var(--card-border); border-radius: 10px;#}
+{#  padding: 10px 16px 10px 40px;#}
+{#  color: var(--text-primary); font-family: 'Josefin Sans', sans-serif;#}
+{#  font-size: 0.78rem; font-weight: 300; letter-spacing: 0.08em;#}
+{#  width: 250px; outline: none; transition: all 0.3s; backdrop-filter: blur(10px);#}
+{#}#}
+{#.search-wrap input::placeholder { color: var(--text-muted); }#}
+{#.search-wrap input:focus {#}
+{#  border-color: var(--gold-400);#}
+{#  box-shadow: 0 0 0 3px var(--gold-glow), 0 0 15px var(--gold-glow);#}
+{#}#}
+{#.search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }#}
+{##}
+{#.select-styled {#}
+{#  background: var(--card-bg); border: 1px solid var(--card-border);#}
+{#  border-radius: 10px; padding: 10px 14px;#}
+{#  color: var(--text-secondary); font-family: 'Josefin Sans', sans-serif;#}
+{#  font-size: 0.75rem; font-weight: 300; letter-spacing: 0.08em;#}
+{#  outline: none; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px);#}
+{#}#}
+{#.select-styled:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px var(--gold-glow); }#}
+{#.select-styled option { background: var(--plum-800); }#}
+{##}
+{#/* ─── STATS STRIP ─── */#}
+{#.stats-strip {#}
+{#  display: grid; grid-template-columns: repeat(4, 1fr);#}
+{#  gap: 14px; margin-bottom: 28px;#}
+{#}#}
+{#.stat-card {#}
+{#  background: var(--card-bg); border: 1px solid var(--card-border);#}
+{#  border-radius: 14px; padding: 18px 20px;#}
+{#  backdrop-filter: blur(20px); position: relative; overflow: hidden;#}
+{#  transition: all 0.3s;#}
+{#}#}
+{#.stat-card::before {#}
+{#  content: '';#}
+{#  position: absolute; top:0; left:0; right:0; height:1px;#}
+{#  background: linear-gradient(90deg, transparent, var(--gold-400), transparent);#}
+{#  opacity: 0.45;#}
+{#}#}
+{#.stat-card:hover {#}
+{#  border-color: rgba(212,168,67,0.3); transform: translateY(-2px);#}
+{#  box-shadow: 0 10px 30px rgba(0,0,0,0.3), 0 0 20px var(--gold-glow);#}
+{#}#}
+{#.stat-label { font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 7px; }#}
+{#.stat-value {#}
+{#  font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300;#}
+{#  color: var(--text-primary); line-height: 1;#}
+{#}#}
+{#.stat-value .unit { font-size: 0.95rem; color: var(--gold-400); }#}
+{#.stat-sub { font-size: 0.68rem; color: #6dbf8a; margin-top: 5px; }#}
+{#.stat-sub.neutral { color: var(--text-muted); }#}
+{#.stat-icon { position: absolute; right: 16px; top: 16px; font-size: 22px; opacity: 0.7; }#}
+{##}
+{#/* ─── TOOLBAR ─── */#}
+{#.toolbar {#}
+{#  display: flex; align-items: center; gap: 10px;#}
+{#  margin-bottom: 18px; flex-wrap: wrap;#}
+{#}#}
+{#.filter-chip {#}
+{#  padding: 6px 14px; border-radius: 50px;#}
+{#  border: 1px solid rgba(212,168,67,0.2); background: transparent;#}
+{#  color: var(--text-secondary); font-family: 'Josefin Sans', sans-serif;#}
+{#  font-size: 0.7rem; font-weight: 300; letter-spacing: 0.1em;#}
+{#  cursor: pointer; transition: all 0.25s;#}
+{#}#}
+{#.filter-chip:hover { border-color: rgba(212,168,67,0.5); color: var(--gold-300); background: var(--gold-glow); }#}
+{#.filter-chip.active {#}
+{#  background: linear-gradient(135deg, rgba(212,168,67,0.2), rgba(212,168,67,0.08));#}
+{#  border-color: var(--gold-400); color: var(--gold-300);#}
+{#  box-shadow: 0 0 10px var(--gold-glow);#}
+{#}#}
+{#.toolbar-divider { width: 1px; height: 22px; background: rgba(212,168,67,0.12); }#}
+{#.toolbar-count {#}
+{#  margin-left: auto; font-size: 0.7rem; letter-spacing: 0.12em;#}
+{#  color: var(--text-muted);#}
+{#}#}
+{#.toolbar-count strong { color: var(--gold-400); }#}
+{##}
+{#/* ─── USER TABLE CONTAINER ─── */#}
+{#.table-container {#}
+{#  background: var(--card-bg); border: 1px solid var(--card-border);#}
+{#  border-radius: 18px; overflow: hidden; backdrop-filter: blur(24px);#}
+{#  box-shadow: 0 20px 60px rgba(0,0,0,0.4);#}
+{#}#}
+{##}
+{#.table-header-bar {#}
+{#  display: flex; align-items: center; justify-content: space-between;#}
+{#  padding: 18px 24px;#}
+{#  border-bottom: 1px solid rgba(212,168,67,0.1);#}
+{#  background: rgba(14,7,16,0.5);#}
+{#}#}
+{#.table-header-title {#}
+{#  font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;#}
+{#  color: var(--gold-400); font-weight: 600;#}
+{#}#}
+{#.table-header-actions { display: flex; gap: 8px; }#}
+{#.hdr-btn {#}
+{#  padding: 5px 12px; border-radius: 7px;#}
+{#  border: 1px solid rgba(212,168,67,0.2); background: transparent;#}
+{#  color: var(--text-muted); font-family: 'Josefin Sans', sans-serif;#}
+{#  font-size: 0.65rem; letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s;#}
+{#}#}
+{#.hdr-btn:hover { border-color: var(--gold-400); color: var(--gold-400); background: var(--gold-glow); }#}
+{##}
+{#/* ─── TABLE ─── */#}
+{#.data-table { width: 100%; border-collapse: collapse; }#}
+{##}
+{#.data-table thead tr {#}
+{#  background: rgba(23,13,34,0.7);#}
+{#  border-bottom: 1px solid rgba(212,168,67,0.12);#}
+{#}#}
+{#.data-table th {#}
+{#  padding: 14px 16px; text-align: left;#}
+{#  font-size: 0.62rem; font-weight: 600;#}
+{#  letter-spacing: 0.22em; text-transform: uppercase;#}
+{#  color: var(--gold-400); white-space: nowrap; cursor: pointer;#}
+{#  user-select: none; transition: color 0.2s;#}
+{#}#}
+{#.data-table th:hover { color: var(--gold-200); }#}
+{#.data-table th .sort-icon { opacity: 0.4; margin-left: 4px; font-size: 10px; }#}
+{#.data-table th.sorted .sort-icon { opacity: 1; color: var(--gold-300); }#}
+{##}
+{#.data-table tbody tr {#}
+{#  border-bottom: 1px solid rgba(212,168,67,0.055);#}
+{#  transition: background 0.25s, transform 0.2s;#}
+{#  animation: rowIn 0.4s ease both;#}
+{#}#}
+{#@keyframes rowIn {#}
+{#  from { opacity: 0; transform: translateX(-8px); }#}
+{#  to { opacity: 1; transform: translateX(0); }#}
+{#}#}
+{#.data-table tbody tr:hover {#}
+{#  background: rgba(212,168,67,0.045);#}
+{#}#}
+{#.data-table tbody tr:last-child { border-bottom: none; }#}
+{##}
+{#.data-table td {#}
+{#  padding: 14px 16px; font-size: 0.77rem;#}
+{#  letter-spacing: 0.04em; color: var(--text-secondary);#}
+{#  vertical-align: middle;#}
+{#}#}
+{##}
+{#/* ─── USER CELL ─── */#}
+{#.user-cell { display: flex; align-items: center; gap: 12px; }#}
+{#.user-avatar {#}
+{#  width: 42px; height: 42px; border-radius: 50%;#}
+{#  border: 2px solid rgba(212,168,67,0.3);#}
+{#  object-fit: cover; flex-shrink: 0;#}
+{#  background: var(--plum-600);#}
+{#  box-shadow: 0 0 12px rgba(212,168,67,0.15);#}
+{#  transition: all 0.3s;#}
+{#}#}
+{#.user-avatar:hover {#}
+{#  border-color: var(--gold-400);#}
+{#  box-shadow: 0 0 20px var(--gold-glow-strong);#}
+{#  transform: scale(1.1);#}
+{#}#}
+{#.user-avatar-placeholder {#}
+{#  width: 42px; height: 42px; border-radius: 50%;#}
+{#  border: 2px solid rgba(212,168,67,0.2);#}
+{#  background: linear-gradient(135deg, var(--plum-600), var(--plum-500));#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#  font-family: 'Cormorant Garamond', serif;#}
+{#  font-size: 1rem; color: var(--gold-400); flex-shrink: 0;#}
+{#  box-shadow: 0 0 10px rgba(212,168,67,0.1);#}
+{#}#}
+{#.user-name {#}
+{#  font-family: 'Cormorant Garamond', serif;#}
+{#  font-size: 1rem; color: var(--text-primary); font-weight: 400;#}
+{#  line-height: 1.1;#}
+{#}#}
+{#.user-id { font-size: 0.62rem; color: var(--text-muted); letter-spacing: 0.1em; margin-top: 2px; }#}
+{##}
+{#/* ─── GENDER BADGE ─── */#}
+{#.gender-badge {#}
+{#  display: inline-flex; align-items: center; gap: 5px;#}
+{#  padding: 3px 10px; border-radius: 20px;#}
+{#  font-size: 0.65rem; letter-spacing: 0.1em; font-weight: 400;#}
+{#  border: 1px solid;#}
+{#}#}
+{#.gender-male { color: #80b8e0; border-color: rgba(128,184,224,0.3); background: rgba(128,184,224,0.08); }#}
+{#.gender-female { color: #e8a0c0; border-color: rgba(232,160,192,0.3); background: rgba(232,160,192,0.08); }#}
+{#.gender-other { color: var(--gold-300); border-color: rgba(212,168,67,0.3); background: var(--gold-glow); }#}
+{##}
+{#/* ─── BLOOD GROUP ─── */#}
+{#.blood-badge {#}
+{#  display: inline-flex; align-items: center; justify-content: center;#}
+{#  width: 38px; height: 38px; border-radius: 50%;#}
+{#  border: 1px solid rgba(200,60,60,0.35);#}
+{#  background: rgba(200,60,60,0.1);#}
+{#  font-size: 0.72rem; font-weight: 600;#}
+{#  color: #e88080; letter-spacing: 0.05em;#}
+{#  font-family: 'Josefin Sans', sans-serif;#}
+{#}#}
+{##}
+{#/* ─── CONTACT ─── */#}
+{#.contact-stack { display: flex; flex-direction: column; gap: 3px; }#}
+{#.contact-email { font-size: 0.74rem; color: var(--text-secondary); }#}
+{#.contact-phone { font-size: 0.68rem; color: var(--text-muted); letter-spacing: 0.06em; }#}
+{##}
+{#/* ─── ADDRESS ─── */#}
+{#.address-text {#}
+{#  font-size: 0.72rem; color: var(--text-secondary);#}
+{#  line-height: 1.5; max-width: 200px;#}
+{#}#}
+{#.address-pin {#}
+{#  display: inline-block; margin-top: 3px;#}
+{#  font-size: 0.62rem; letter-spacing: 0.12em;#}
+{#  color: var(--gold-400); background: var(--gold-glow);#}
+{#  padding: 1px 7px; border-radius: 4px; border: 1px solid rgba(212,168,67,0.2);#}
+{#}#}
+{##}
+{#/* ─── DOB ─── */#}
+{#.dob-cell { display: flex; flex-direction: column; gap: 2px; }#}
+{#.dob-date { font-size: 0.75rem; color: var(--text-secondary); }#}
+{#.dob-age {#}
+{#  font-size: 0.62rem; color: var(--text-muted); letter-spacing: 0.08em;#}
+{#}#}
+{##}
+{#/* ─── ROW ACTIONS ─── */#}
+{#.row-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.25s; }#}
+{#.data-table tbody tr:hover .row-actions { opacity: 1; }#}
+{#.act-btn {#}
+{#  width: 28px; height: 28px; border-radius: 6px;#}
+{#  border: 1px solid; background: transparent;#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#  font-size: 11px; cursor: pointer; transition: all 0.2s;#}
+{#}#}
+{#.act-view { border-color: rgba(128,208,192,0.3); color: #80d0c0; }#}
+{#.act-view:hover { background: rgba(128,208,192,0.1); box-shadow: 0 0 8px rgba(128,208,192,0.2); }#}
+{#.act-edit { border-color: rgba(212,168,67,0.3); color: var(--gold-400); }#}
+{#.act-edit:hover { background: var(--gold-glow); box-shadow: 0 0 8px var(--gold-glow); }#}
+{#.act-del { border-color: rgba(220,80,80,0.3); color: #e07070; }#}
+{#.act-del:hover { background: rgba(220,80,80,0.1); }#}
+{##}
+{#/* ─── PAGINATION ─── */#}
+{#.pagination-bar {#}
+{#  display: flex; align-items: center; justify-content: space-between;#}
+{#  padding: 16px 24px;#}
+{#  border-top: 1px solid rgba(212,168,67,0.08);#}
+{#  background: rgba(14,7,16,0.4);#}
+{#}#}
+{#.page-info { font-size: 0.68rem; color: var(--text-muted); letter-spacing: 0.1em; }#}
+{#.page-controls { display: flex; gap: 4px; }#}
+{#.page-btn {#}
+{#  width: 30px; height: 30px; border-radius: 7px;#}
+{#  border: 1px solid rgba(212,168,67,0.15); background: transparent;#}
+{#  color: var(--text-muted); font-family: 'Josefin Sans', sans-serif;#}
+{#  font-size: 0.72rem; cursor: pointer; transition: all 0.2s;#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#}#}
+{#.page-btn:hover { border-color: rgba(212,168,67,0.4); color: var(--gold-400); background: var(--gold-glow); }#}
+{#.page-btn.active { background: linear-gradient(135deg, rgba(212,168,67,0.25), rgba(212,168,67,0.1)); border-color: var(--gold-400); color: var(--gold-300); box-shadow: 0 0 8px var(--gold-glow); }#}
+{#.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }#}
+{##}
+{#/* ─── USER DETAIL DRAWER ─── */#}
+{#.drawer-overlay {#}
+{#  display: none; position: fixed; inset: 0;#}
+{#  background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);#}
+{#  z-index: 998;#}
+{#}#}
+{#.drawer-overlay.open { display: block; }#}
+{##}
+{#.drawer {#}
+{#  position: fixed; top: 0; right: -440px; bottom: 0;#}
+{#  width: 420px;#}
+{#  background: linear-gradient(180deg, var(--plum-800) 0%, var(--plum-700) 100%);#}
+{#  border-left: 1px solid var(--card-border);#}
+{#  z-index: 999; padding: 0;#}
+{#  transition: right 0.4s cubic-bezier(0.4,0,0.2,1);#}
+{#  overflow-y: auto;#}
+{#  box-shadow: -20px 0 60px rgba(0,0,0,0.5);#}
+{#}#}
+{#.drawer.open { right: 0; }#}
+{##}
+{#.drawer-top {#}
+{#  padding: 28px 28px 24px;#}
+{#  border-bottom: 1px solid rgba(212,168,67,0.1);#}
+{#  background: rgba(14,7,16,0.5);#}
+{#  display: flex; align-items: center; gap: 16px;#}
+{#}#}
+{#.drawer-avatar-wrap { position: relative; }#}
+{#.drawer-avatar {#}
+{#  width: 72px; height: 72px; border-radius: 50%;#}
+{#  border: 2px solid var(--gold-400);#}
+{#  object-fit: cover; background: var(--plum-600);#}
+{#  box-shadow: 0 0 25px var(--gold-glow-strong);#}
+{#}#}
+{#.drawer-avatar-placeholder {#}
+{#  width: 72px; height: 72px; border-radius: 50%;#}
+{#  border: 2px solid var(--gold-400);#}
+{#  background: linear-gradient(135deg, var(--plum-600), var(--plum-500));#}
+{#  display: flex; align-items: center; justify-content: center;#}
+{#  font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;#}
+{#  color: var(--gold-400);#}
+{#  box-shadow: 0 0 25px var(--gold-glow-strong);#}
+{#}#}
+{#.drawer-user-info { flex: 1; }#}
+{#.drawer-user-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; }#}
+{#.drawer-user-sub { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--gold-400); text-transform: uppercase; margin-top: 2px; }#}
+{##}
+{#.drawer-close {#}
+{#  width: 32px; height: 32px; border-radius: 50%;#}
+{#  background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.2);#}
+{#  color: var(--text-muted); cursor: pointer; font-size: 15px;#}
+{#  display: flex; align-items: center; justify-content: center; transition: all 0.2s;#}
+{#  margin-left: auto; flex-shrink: 0;#}
+{#}#}
+{#.drawer-close:hover { color: var(--gold-400); background: var(--gold-glow); }#}
+{##}
+{#.drawer-body { padding: 24px 28px; }#}
+{#.drawer-section { margin-bottom: 24px; }#}
+{#.drawer-section-label {#}
+{#  font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase;#}
+{#  color: var(--gold-400); font-weight: 600; margin-bottom: 14px;#}
+{#  display: flex; align-items: center; gap: 8px;#}
+{#}#}
+{#.drawer-section-label::after {#}
+{#  content: ''; flex: 1; height: 1px;#}
+{#  background: linear-gradient(90deg, rgba(212,168,67,0.3), transparent);#}
+{#}#}
+{##}
+{#.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }#}
+{#.detail-item { }#}
+{#.detail-item-label { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }#}
+{#.detail-item-value { font-size: 0.82rem; color: var(--text-primary); }#}
+{##}
+{#.detail-item.full { grid-column: 1 / -1; }#}
+{##}
+{#/* ─── EMPTY STATE ─── */#}
+{#.empty-row td {#}
+{#  text-align: center; padding: 60px 20px !important;#}
+{#  color: var(--text-muted);#}
+{#}#}
+{#.empty-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }#}
+{#.empty-inner .e-icon { font-size: 2.5rem; }#}
+{#.empty-inner p { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; }#}
+{##}
+{#/* ─── SCROLLBAR ─── */#}
+{#::-webkit-scrollbar { width: 4px; }#}
+{#::-webkit-scrollbar-track { background: transparent; }#}
+{#::-webkit-scrollbar-thumb { background: rgba(212,168,67,0.3); border-radius: 2px; }#}
+{#::-webkit-scrollbar-thumb:hover { background: var(--gold-400); }#}
+{##}
+{#/* ─── GLOW ORBS ─── */#}
+{#.glow-orb { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }#}
+{#.orb-1 { width: 320px; height: 320px; background: rgba(74,32,101,0.28); top: -80px; left: 80px; animation: float 9s ease-in-out infinite; }#}
+{#.orb-2 { width: 220px; height: 220px; background: rgba(212,168,67,0.06); bottom: 80px; right: 150px; animation: float 7s ease-in-out infinite reverse; }#}
+{#@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-28px); } }#}
+{##}
+{#/* Counter anim */#}
+{#@keyframes countUp { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }#}
+{##}
+{#@media (max-width: 1100px) {#}
+{#  .stats-strip { grid-template-columns: repeat(2,1fr); }#}
+{#  .drawer { width: 90vw; }#}
+{#}#}
+{#@media (max-width: 768px) {#}
+{#  .main { padding: 20px 14px; }#}
+{#  .stats-strip { grid-template-columns: 1fr 1fr; }#}
+{#}#}
+{#</style>#}
+{#</head>#}
+{##}
+{#<body>#}
+{##}
+{#<div class="glow-orb orb-1"></div>#}
+{#<div class="glow-orb orb-2"></div>#}
+{##}
+{#<div class="wrapper">#}
+{#  <!-- ── SIDEBAR ── -->#}
+{#  <aside class="sidebar">#}
+{#    <div class="sidebar-logo">M</div>#}
+{#    <div class="nav-item" title="Dashboard">🏠</div>#}
+{#    <div class="nav-item" title="Media CMS">🎬</div>#}
+{#    <div class="nav-item active" title="Users">👤</div>#}
+{#    <div class="nav-item" title="Sessions">💬</div>#}
+{#    <div class="nav-item" title="Analytics">📊</div>#}
+{#    <div class="nav-item" title="Emotions">🧠</div>#}
+{#    <div style="margin-top:auto"></div>#}
+{#    <div class="nav-item" title="Settings">⚙️</div>#}
+{#    <div class="nav-item" title="Logout">🚪</div>#}
+{#  </aside>#}
+{##}
+{#  <!-- ── MAIN ── -->#}
+{#  <main class="main">#}
+{##}
+{#    <!-- Topbar -->#}
+{#    <div class="topbar">#}
+{#      <div class="page-title">#}
+{#        <span>User Intelligence</span>#}
+{#        Registered Members#}
+{#      </div>#}
+{#      <div class="topbar-right">#}
+{#        <div class="search-wrap">#}
+{#          <span class="search-icon">🔍</span>#}
+{#          <input type="text" id="searchInput" placeholder="Search by name, email, city…" />#}
+{#        </div>#}
+{#        <select class="select-styled" id="genderFilter">#}
+{#          <option value="all">All Genders</option>#}
+{#          <option value="male">Male</option>#}
+{#          <option value="female">Female</option>#}
+{#          <option value="other">Other</option>#}
+{#        </select>#}
+{#        <select class="select-styled" id="bloodFilter">#}
+{#          <option value="all">All Blood Groups</option>#}
+{#          <option value="A+">A+</option>#}
+{#          <option value="A-">A−</option>#}
+{#          <option value="B+">B+</option>#}
+{#          <option value="B-">B−</option>#}
+{#          <option value="O+">O+</option>#}
+{#          <option value="O-">O−</option>#}
+{#          <option value="AB+">AB+</option>#}
+{#          <option value="AB-">AB−</option>#}
+{#        </select>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Stats -->#}
+{#    <div class="stats-strip">#}
+{#      <div class="stat-card">#}
+{#        <div class="stat-icon">👥</div>#}
+{#        <div class="stat-label">Total Members</div>#}
+{#        <div class="stat-value"><span class="counter" data-target="248">0</span></div>#}
+{#        <div class="stat-sub">▲ 18 this month</div>#}
+{#      </div>#}
+{#      <div class="stat-card">#}
+{#        <div class="stat-icon">✅</div>#}
+{#        <div class="stat-label">Active Sessions</div>#}
+{#        <div class="stat-value"><span class="counter" data-target="91">0</span><span class="unit">%</span></div>#}
+{#        <div class="stat-sub">▲ 2.4% vs last week</div>#}
+{#      </div>#}
+{#      <div class="stat-card">#}
+{#        <div class="stat-icon">🩺</div>#}
+{#        <div class="stat-label">Blood Groups Mapped</div>#}
+{#        <div class="stat-value"><span class="counter" data-target="8">0</span></div>#}
+{#        <div class="stat-sub neutral">All types covered</div>#}
+{#      </div>#}
+{#      <div class="stat-card">#}
+{#        <div class="stat-icon">🌍</div>#}
+{#        <div class="stat-label">Cities Covered</div>#}
+{#        <div class="stat-value"><span class="counter" data-target="34">0</span></div>#}
+{#        <div class="stat-sub">▲ 5 new cities</div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Toolbar -->#}
+{#    <div class="toolbar">#}
+{#      <button class="filter-chip active" data-sort="id">All Members</button>#}
+{#      <button class="filter-chip" data-sort="name">A → Z</button>#}
+{#      <button class="filter-chip" data-sort="dob">By Age</button>#}
+{#      <div class="toolbar-divider"></div>#}
+{#      <span class="toolbar-count" id="countDisplay">Showing <strong>12</strong> members</span>#}
+{#    </div>#}
+{##}
+{#    <!-- Table Container -->#}
+{#    <div class="table-container">#}
+{#      <div class="table-header-bar">#}
+{#        <span class="table-header-title">Member Registry — Confidential</span>#}
+{#        <div class="table-header-actions">#}
+{#          <button class="hdr-btn">⬇ Export</button>#}
+{#          <button class="hdr-btn">🖨 Print</button>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <div style="overflow-x:auto">#}
+{#        <table class="data-table" id="userTable">#}
+{#          <thead>#}
+{#            <tr>#}
+{#              <th data-col="id"># <span class="sort-icon">↕</span></th>#}
+{#              <th data-col="name">Member <span class="sort-icon">↕</span></th>#}
+{#              <th data-col="gender">Gender</th>#}
+{#              <th data-col="dob">Date of Birth <span class="sort-icon">↕</span></th>#}
+{#              <th data-col="contact">Contact</th>#}
+{#              <th data-col="address">Place</th>#}
+{#              <th data-col="blood">Blood</th>#}
+{#              <th data-col="blood">Blood</th>#}
+{#              <th data-col="blood">E-Mail</th>#}
+{#              <th data-col="blood">Image</th>#}
+{#                <#}
+{#            </tr>#}
+{#          </thead>#}
+{#          <tbody id="tableBody">#}
+{#          {% for i in data %}#}
+{##}
+{#              <tr>#}
+{#                  <td>{{ forloop.counter }}</td>#}
+{#              <td>{{ i.name }}</td>#}
+{#              <td>{{ i.gender }}</td>#}
+{#              <td>{{ i.dob }}</td>#}
+{#              <td>{{ i.phone }}</td>#}
+{#              <td>{{ i.place }}</td>#}
+{#              <td>{{ i.bloodgroup }}</td>#}
+{#              <td>{{ i.email }}</td>#}
+{#              <td>{{ i.place }}</td>#}
+{#              <td><img src="{{ i.photo }}" class="img-thumbnail" width="50" /></td>#}
+{#              </tr>#}
+{##}
+{#          {% endfor %}#}
+{#          </tbody>#}
+{#        </table>#}
+{#      </div>#}
+{##}
+{#      <div class="pagination-bar">#}
+{#        <span class="page-info" id="pageInfo">Page 1 of 3</span>#}
+{#        <div class="page-controls" id="pageControls"></div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#  </main>#}
+{#</div>#}
+{##}
+{#<!-- ── USER DETAIL DRAWER ── -->#}
+{#<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>#}
+{#<div class="drawer" id="userDrawer">#}
+{#  <div class="drawer-top">#}
+{#    <div class="drawer-avatar-wrap" id="drawerAvatarWrap"></div>#}
+{#    <div class="drawer-user-info">#}
+{#      <div class="drawer-user-name" id="drawerName">—</div>#}
+{#      <div class="drawer-user-sub" id="drawerSub">Member Profile</div>#}
+{#    </div>#}
+{#    <button class="drawer-close" onclick="closeDrawer()">✕</button>#}
+{#  </div>#}
+{#  <div class="drawer-body" id="drawerBody"></div>#}
+{#</div>#}
+{##}
+{#<script>#}
+{##}
+{#const PAGE_SIZE = 8;#}
+{#let currentPage = 1;#}
+{#let sortCol = 'id';#}
+{#let sortDir = 1;#}
+{#let searchQ = '';#}
+{#let filterGender = 'all';#}
+{#let filterBlood = 'all';#}
+{#let filterSort = 'id';#}
+{##}
+{#function calcAge(dob) {#}
+{#  const d = new Date(dob), now = new Date();#}
+{#  let age = now.getFullYear() - d.getFullYear();#}
+{#  if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;#}
+{#  return age;#}
+{#}#}
+{##}
+{#function formatDob(dob) {#}
+{#  return new Date(dob).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });#}
+{#}#}
+{##}
+{#function genderClass(g) {#}
+{#  if (g === 'male') return 'gender-male';#}
+{#  if (g === 'female') return 'gender-female';#}
+{#  return 'gender-other';#}
+{#}#}
+{##}
+{#function genderIcon(g) {#}
+{#  if (g === 'male') return '♂';#}
+{#  if (g === 'female') return '♀';#}
+{#  return '⚧';#}
+{#}#}
+{##}
+{#function avatarHtml(user, size='sm') {#}
+{#  const initials = user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();#}
+{#  if (user.photo) {#}
+{#    const cls = size === 'lg' ? 'drawer-avatar' : 'user-avatar';#}
+{#    return `<img src="${user.photo}" class="${cls}" alt="${user.name}" onerror="this.style.display='none'">`;#}
+{#  }#}
+{#  const cls = size === 'lg' ? 'drawer-avatar-placeholder' : 'user-avatar-placeholder';#}
+{#  return `<div class="${cls}">${initials}</div>`;#}
+{#}#}
+{##}
+{#function filteredSorted() {#}
+{#  let data = [...USERS];#}
+{#  if (searchQ) {#}
+{#    const q = searchQ.toLowerCase();#}
+{#    data = data.filter(u =>#}
+{#      u.name.toLowerCase().includes(q) ||#}
+{#      u.email.toLowerCase().includes(q) ||#}
+{#      u.city.toLowerCase().includes(q) ||#}
+{#      u.state.toLowerCase().includes(q)#}
+{#    );#}
+{#  }#}
+{#  if (filterGender !== 'all') data = data.filter(u => u.gender === filterGender);#}
+{#  if (filterBlood !== 'all') data = data.filter(u => u.blood === filterBlood);#}
+{#  data.sort((a,b) => {#}
+{#    if (filterSort === 'name') return a.name.localeCompare(b.name);#}
+{#    if (filterSort === 'dob') return new Date(a.dob) - new Date(b.dob);#}
+{#    return a.id - b.id;#}
+{#  });#}
+{#  return data;#}
+{#}#}
+{##}
+{#function render() {#}
+{#  const data = filteredSorted();#}
+{#  const total = data.length;#}
+{#  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));#}
+{#  if (currentPage > pages) currentPage = pages;#}
+{#  const start = (currentPage - 1) * PAGE_SIZE;#}
+{#  const slice = data.slice(start, start + PAGE_SIZE);#}
+{##}
+{#  document.getElementById('countDisplay').innerHTML = `Showing <strong>${total}</strong> member${total !== 1 ? 's' : ''}`;#}
+{#  document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${pages}`;#}
+{##}
+{#  const tbody = document.getElementById('tableBody');#}
+{#  if (slice.length === 0) {#}
+{#    tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty-inner"><span class="e-icon">🌙</span><p>No members match your filters</p></div></td></tr>`;#}
+{#  } else {#}
+{#    tbody.innerHTML = slice.map((u, i) => `#}
+{#      <tr style="animation-delay:${i * 0.045}s" onclick="openDrawer(${u.id})">#}
+{#        <td style="color:var(--text-muted); font-size:0.72rem">${start + i + 1}</td>#}
+{#        <td>#}
+{#          <div class="user-cell">#}
+{#            ${avatarHtml(u)}#}
+{#            <div>#}
+{#              <div class="user-name">${u.name}</div>#}
+{#              <div class="user-id">ID-${String(u.id).padStart(4,'0')}</div>#}
+{#            </div>#}
+{#          </div>#}
+{#        </td>#}
+{#        <td><span class="gender-badge ${genderClass(u.gender)}">${genderIcon(u.gender)} ${u.gender}</span></td>#}
+{#        <td>#}
+{#          <div class="dob-cell">#}
+{#            <span class="dob-date">${formatDob(u.dob)}</span>#}
+{#            <span class="dob-age">${calcAge(u.dob)} yrs</span>#}
+{#          </div>#}
+{#        </td>#}
+{#        <td>#}
+{#          <div class="contact-stack">#}
+{#            <span class="contact-email">${u.email}</span>#}
+{#            <span class="contact-phone">${u.phone}</span>#}
+{#          </div>#}
+{#        </td>#}
+{#        <td>#}
+{#          <div class="address-text">#}
+{#            ${u.place}, ${u.city}<br>${u.state}#}
+{#            <span class="address-pin">${u.pin}</span>#}
+{#          </div>#}
+{#        </td>#}
+{#        <td><div class="blood-badge">${u.blood}</div></td>#}
+{#        <td>#}
+{#          <div class="row-actions">#}
+{#            <button class="act-btn act-view" title="View profile" onclick="event.stopPropagation(); openDrawer(${u.id})">👁</button>#}
+{#            <button class="act-btn act-edit" title="Edit" onclick="event.stopPropagation()">✏️</button>#}
+{#            <button class="act-btn act-del" title="Remove" onclick="event.stopPropagation()">🗑</button>#}
+{#          </div>#}
+{#        </td>#}
+{#      </tr>#}
+{#    `).join('');#}
+{#  }#}
+{##}
+{#  renderPagination(pages);#}
+{#}#}
+{##}
+{#function renderPagination(pages) {#}
+{#  const ctrl = document.getElementById('pageControls');#}
+{#  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;#}
+{#  for (let p = 1; p <= pages; p++) {#}
+{#    if (pages > 7 && p > 2 && p < pages - 1 && Math.abs(p - currentPage) > 1) {#}
+{#      if (p === 3 || p === pages - 2) html += `<button class="page-btn" disabled style="opacity:0.3">…</button>`;#}
+{#      continue;#}
+{#    }#}
+{#    html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;#}
+{#  }#}
+{#  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;#}
+{#  ctrl.innerHTML = html;#}
+{#}#}
+{##}
+{#function goPage(p) {#}
+{#  const data = filteredSorted();#}
+{#  const pages = Math.ceil(data.length / PAGE_SIZE);#}
+{#  if (p < 1 || p > pages) return;#}
+{#  currentPage = p;#}
+{#  render();#}
+{#}#}
+{##}
+{#// Events#}
+{#document.getElementById('searchInput').addEventListener('input', e => {#}
+{#  searchQ = e.target.value.trim(); currentPage = 1; render();#}
+{#});#}
+{#document.getElementById('genderFilter').addEventListener('change', e => {#}
+{#  filterGender = e.target.value; currentPage = 1; render();#}
+{#});#}
+{#document.getElementById('bloodFilter').addEventListener('change', e => {#}
+{#  filterBlood = e.target.value; currentPage = 1; render();#}
+{#});#}
+{##}
+{#document.querySelectorAll('.filter-chip').forEach(chip => {#}
+{#  chip.addEventListener('click', () => {#}
+{#    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));#}
+{#    chip.classList.add('active');#}
+{#    filterSort = chip.dataset.sort || 'id';#}
+{#    currentPage = 1; render();#}
+{#  });#}
+{#});#}
+{##}
+{#// ── DRAWER ──#}
+{#function openDrawer(id) {#}
+{#  const u = USERS.find(x => x.id === id);#}
+{#  if (!u) return;#}
+{##}
+{#  document.getElementById('drawerAvatarWrap').innerHTML = avatarHtml(u, 'lg');#}
+{#  document.getElementById('drawerName').textContent = u.name;#}
+{#  document.getElementById('drawerSub').textContent = `ID-${String(u.id).padStart(4,'0')} · ${u.gender} · ${calcAge(u.dob)} yrs`;#}
+{##}
+{#  document.getElementById('drawerBody').innerHTML = `#}
+{#    <div class="drawer-section">#}
+{#      <div class="drawer-section-label">Personal Details</div>#}
+{#      <div class="detail-grid">#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Full Name</div>#}
+{#          <div class="detail-item-value">${u.name}</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Gender</div>#}
+{#          <div class="detail-item-value"><span class="gender-badge ${genderClass(u.gender)}">${genderIcon(u.gender)} ${u.gender}</span></div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Date of Birth</div>#}
+{#          <div class="detail-item-value">${formatDob(u.dob)}</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Age</div>#}
+{#          <div class="detail-item-value">${calcAge(u.dob)} years</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Blood Group</div>#}
+{#          <div class="detail-item-value"><div class="blood-badge">${u.blood}</div></div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">Member ID</div>#}
+{#          <div class="detail-item-value" style="color:var(--gold-400)">ID-${String(u.id).padStart(4,'0')}</div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <div class="drawer-section">#}
+{#      <div class="drawer-section-label">Contact Information</div>#}
+{#      <div class="detail-grid">#}
+{#        <div class="detail-item full">#}
+{#          <div class="detail-item-label">Email Address</div>#}
+{#          <div class="detail-item-value">${u.email}</div>#}
+{#        </div>#}
+{#        <div class="detail-item full">#}
+{#          <div class="detail-item-label">Phone Number</div>#}
+{#          <div class="detail-item-value">${u.phone}</div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <div class="drawer-section">#}
+{#      <div class="drawer-section-label">Address</div>#}
+{#      <div class="detail-grid">#}
+{#        <div class="detail-item full">#}
+{#          <div class="detail-item-label">Street / Locality</div>#}
+{#          <div class="detail-item-value">${u.place}</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">City</div>#}
+{#          <div class="detail-item-value">${u.city}</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">State</div>#}
+{#          <div class="detail-item-value">${u.state}</div>#}
+{#        </div>#}
+{#        <div class="detail-item">#}
+{#          <div class="detail-item-label">PIN Code</div>#}
+{#          <div class="detail-item-value"><span class="address-pin">${u.pin}</span></div>#}
+{#        </div>#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <div style="display:flex; gap:8px; margin-top:8px; padding-top:16px; border-top:1px solid rgba(212,168,67,0.1)">#}
+{#      <button class="hdr-btn" style="flex:1; padding:10px; border-radius:9px; font-size:0.72rem">✏️ Edit Profile</button>#}
+{#      <button class="hdr-btn" style="flex:1; padding:10px; border-radius:9px; font-size:0.72rem; border-color:rgba(220,80,80,0.25); color:#e07070">🗑 Remove</button>#}
+{#    </div>#}
+{#  `;#}
+{##}
+{#  document.getElementById('userDrawer').classList.add('open');#}
+{#  document.getElementById('drawerOverlay').classList.add('open');#}
+{#}#}
+{##}
+{#function closeDrawer() {#}
+{#  document.getElementById('userDrawer').classList.remove('open');#}
+{#  document.getElementById('drawerOverlay').classList.remove('open');#}
+{#}#}
+{##}
+{#// ── COUNTERS ──#}
+{#function animateCounter(el, target, dur=1600) {#}
+{#  let start = 0;#}
+{#  const tick = ts => {#}
+{#    if (!start) start = ts;#}
+{#    const p = Math.min((ts-start)/dur, 1);#}
+{#    el.textContent = Math.floor((1-Math.pow(1-p,3))*target);#}
+{#    if (p < 1) requestAnimationFrame(tick); else el.textContent = target;#}
+{#  };#}
+{#  requestAnimationFrame(tick);#}
+{#}#}
+{#document.querySelectorAll('.counter').forEach(el => {#}
+{#  setTimeout(() => animateCounter(el, parseInt(el.dataset.target)), 400);#}
+{#});#}
+{##}
+{#// ── INIT ──#}
+{#render();#}
+{#</script>#}
+{#</body>#}
+{#</html>#}
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title> Users</title>#}
+{#  <!-- Bootstrap CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h2 class="mb-4">User</h2>#}
+{#    <table id="registrationTable" class="table table-striped table-bordered">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>#</th>#}
+{#          <th>Name</th>#}
+{#          <th>Gender</th>#}
+{#          <th>DOB</th>#}
+{#          <th>Email</th>#}
+{#          <th>Phone</th>#}
+{#          <th>Address</th>#}
+{#          <th>Blood group</th>#}
+{#          <th>Photo</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        <!-- Sample Data Row -->#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td> {{ i.name }}</td>#}
+{#          <td>{{ i.gender }}</td>#}
+{#          <td>{{ i.dob }}</td>#}
+{#          <td>{{ i.email }}</td>#}
+{#          <td>{{ i.phone }}</td>#}
+{#          <td>{{ i.place }}#}
+{#          {{ i.city }}#}
+{#          {{ i.state }}#}
+{#          {{ i.pin }}</td>#}
+{#          <td>{{ i.bloodgroup }}</td>#}
+{#          <td><img src="{{ i.photo }}" class="img-thumbnail" width="50" /></td>#}
+{##}
+{#        </tr>#}
+{#        {% endfor %}#}
+{##}
+{#        <!-- Add more rows dynamically from backend -->#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{##}
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{#  <script>#}
+{#    $(document).ready(function () {#}
+{#      $('#registrationTable').DataTable();#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}
+
+{% extends 'adminhome.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healify — User Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage:        #7BA7A0;
+      --sage-light:  #A8C8C2;
+      --sage-dark:   #4E8079;
+      --cream:       #F7F4EF;
+      --parchment:   #EDE8DF;
+      --mist:        #D6E4E2;
+      --slate:       #3D5A58;
+      --charcoal:    #2C3E3D;
+      --smoke:       #7A8F8E;
+      --white:       #FFFFFF;
+      --male-bg:     #E8F0FE;
+      --male-txt:    #4A6FA5;
+      --female-bg:   #FCE8F3;
+      --female-txt:  #9B4A7A;
+      --blood-bg:    #FAEAEA;
+      --blood-txt:   #B04A4A;
+      --approve:     #5B9E7B;
+      --approve-bg:  #EAF5EE;
+      --danger:      #C0695A;
+      --danger-bg:   #FAECEA;
+      --radius:      14px;
+      --shadow:      0 4px 24px rgba(44,62,61,0.08);
+      --shadow-lg:   0 12px 48px rgba(44,62,61,0.13);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+    }
+
+    /* ── Page Shell ── */
+    .mc-page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ── Header ── */
+    .mc-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .mc-brand { display: flex; align-items: center; gap: 14px; }
+
+    .mc-brand-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage-light));
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(78,128,121,0.28);
+      font-size: 24px;
+    }
+
+    .mc-brand-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      line-height: 1.1;
+    }
+
+    .mc-brand-text p {
+      font-size: 0.82rem;
+      color: var(--smoke);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .mc-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Search bar */
+    .mc-search-wrap { position: relative; }
+    .mc-search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--smoke); pointer-events: none;
+    }
+    #mcSearch {
+      background: var(--white);
+      border: 1.5px solid var(--mist);
+      color: var(--charcoal);
+      border-radius: 10px;
+      padding: 9px 16px 9px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      width: 240px;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+    #mcSearch::placeholder { color: var(--smoke); }
+    #mcSearch:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(123,167,160,0.15); }
+
+    .mc-select {
+      background: var(--white);
+      border: 1.5px solid var(--mist);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--slate);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+    .mc-select:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(123,167,160,0.15); }
+    .mc-select option { background: var(--white); }
+
+    /* ── Stats Grid ── */
+    .mc-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .mc-stat {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid transparent;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+    .mc-stat:nth-child(1) { border-color: var(--sage);     animation-delay: 0.05s; }
+    .mc-stat:nth-child(2) { border-color: var(--approve);  animation-delay: 0.10s; }
+    .mc-stat:nth-child(3) { border-color: #C49A3C;         animation-delay: 0.15s; }
+    .mc-stat:nth-child(4) { border-color: var(--male-txt); animation-delay: 0.20s; }
+
+    .mc-stat::before {
+      content: '';
+      position: absolute; top: -20px; right: -20px;
+      width: 80px; height: 80px; border-radius: 50%; opacity: 0.06;
+    }
+    .mc-stat:nth-child(1)::before { background: var(--sage); }
+    .mc-stat:nth-child(2)::before { background: var(--approve); }
+    .mc-stat:nth-child(3)::before { background: #C49A3C; }
+    .mc-stat:nth-child(4)::before { background: var(--male-txt); }
+
+    .mc-stat-icon { font-size: 20px; margin-bottom: 10px; display: block; }
+    .mc-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 600;
+      color: var(--charcoal); line-height: 1;
+    }
+    .mc-stat-num .unit { font-size: 1rem; color: var(--sage-dark); }
+    .mc-stat-label {
+      font-size: 0.78rem; color: var(--smoke);
+      text-transform: uppercase; letter-spacing: 0.07em;
+      margin-top: 6px; font-weight: 500;
+    }
+    .mc-stat-sub { font-size: 0.72rem; color: var(--approve); margin-top: 4px; }
+    .mc-stat-sub.neutral { color: var(--smoke); }
+
+    /* ── Main Card ── */
+    .mc-card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeUp 0.5s ease 0.25s both;
+    }
+
+    /* Card gradient header */
+    .mc-card-head {
+      padding: 24px 32px;
+      background: linear-gradient(135deg, var(--sage-dark) 0%, var(--sage) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .mc-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; font-weight: 600; color: white;
+    }
+    .mc-card-subtitle { font-size: 0.8rem; color: rgba(255,255,255,0.72); margin-top: 2px; }
+
+    .mc-card-head-actions { display: flex; gap: 8px; }
+    .mc-hdr-btn {
+      font-family: 'DM Sans', sans-serif;
+      padding: 7px 16px; border-radius: 9px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+    }
+    .mc-hdr-btn:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
+
+    /* ── Filter tabs ── */
+    .mc-filters {
+      display: flex; gap: 6px;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--parchment);
+      flex-wrap: wrap; align-items: center;
+    }
+    .mc-filter-label { font-size: 0.78rem; color: var(--smoke); font-weight: 500; margin-right: 6px; }
+    .mc-filter-tab {
+      font-family: 'DM Sans', sans-serif;
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--parchment);
+      background: transparent; color: var(--smoke);
+      transition: all 0.15s;
+    }
+    .mc-filter-tab:hover, .mc-filter-tab.active {
+      background: var(--sage-dark);
+      border-color: var(--sage-dark);
+      color: white;
+    }
+
+    /* Toolbar row */
+    .mc-toolbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 32px;
+      border-bottom: 1px solid var(--parchment);
+      flex-wrap: wrap;
+    }
+    .mc-sort-btn {
+      font-family: 'DM Sans', sans-serif;
+      padding: 5px 14px; border-radius: 20px;
+      border: 1.5px solid var(--mist);
+      background: transparent; color: var(--smoke);
+      font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mc-sort-btn:hover, .mc-sort-btn.active {
+      background: var(--parchment);
+      border-color: var(--sage);
+      color: var(--slate);
+    }
+    .mc-toolbar-count {
+      margin-left: auto;
+      font-size: 0.78rem; color: var(--smoke);
+    }
+    .mc-toolbar-count strong { color: var(--sage-dark); }
+
+    /* ── Table ── */
+    .mc-table-wrap { overflow-x: auto; }
+
+    table.mc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.mc-table thead tr { background: var(--parchment); }
+    table.mc-table thead th {
+      padding: 14px 20px;
+      font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--smoke); border: none; white-space: nowrap;
+      cursor: pointer; user-select: none;
+    }
+    table.mc-table thead th:hover { color: var(--slate); }
+
+    table.mc-table tbody tr {
+      border-bottom: 1px solid var(--parchment);
+      transition: background 0.18s;
+      animation: fadeUp 0.4s ease both;
+    }
+    table.mc-table tbody tr:nth-child(1)  { animation-delay: 0.04s; }
+    table.mc-table tbody tr:nth-child(2)  { animation-delay: 0.07s; }
+    table.mc-table tbody tr:nth-child(3)  { animation-delay: 0.10s; }
+    table.mc-table tbody tr:nth-child(4)  { animation-delay: 0.13s; }
+    table.mc-table tbody tr:nth-child(5)  { animation-delay: 0.16s; }
+    table.mc-table tbody tr:nth-child(6)  { animation-delay: 0.19s; }
+    table.mc-table tbody tr:nth-child(7)  { animation-delay: 0.22s; }
+    table.mc-table tbody tr:nth-child(8)  { animation-delay: 0.25s; }
+    table.mc-table tbody tr:last-child { border-bottom: none; }
+    table.mc-table tbody tr:hover { background: rgba(168,200,194,0.12); cursor: pointer; }
+
+    table.mc-table td {
+      padding: 16px 20px;
+      font-size: 0.875rem;
+      color: var(--charcoal);
+      vertical-align: middle;
+      border: none;
+    }
+
+    /* ── User Cell ── */
+    .mc-user-cell { display: flex; align-items: center; gap: 12px; }
+
+    .mc-avatar {
+      width: 42px; height: 42px; border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--mist);
+      flex-shrink: 0; transition: all 0.2s;
+    }
+    table.mc-table tbody tr:hover .mc-avatar {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(123,167,160,0.2);
+    }
+
+    .mc-avatar-fallback {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--sage-light), var(--mist));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--sage-dark); flex-shrink: 0;
+    }
+
+    .mc-user-name { font-weight: 600; color: var(--charcoal); line-height: 1.1; }
+    .mc-user-id { font-size: 0.72rem; color: var(--smoke); margin-top: 2px; }
+
+    /* ── Gender Badge ── */
+    .mc-gender {
+      font-size: 0.75rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 20px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mc-gender.male   { background: var(--male-bg);   color: var(--male-txt); }
+    .mc-gender.female { background: var(--female-bg); color: var(--female-txt); }
+    .mc-gender.other  { background: var(--parchment); color: var(--smoke); }
+
+    /* ── DOB Cell ── */
+    .mc-dob { display: flex; flex-direction: column; gap: 2px; }
+    .mc-dob-date { font-size: 0.85rem; color: var(--slate); }
+    .mc-dob-age  { font-size: 0.72rem; color: var(--smoke); }
+
+    /* ── Contact Cell ── */
+    .mc-contact { display: flex; flex-direction: column; gap: 3px; }
+    .mc-contact-email { font-size: 0.82rem; color: var(--slate); }
+    .mc-contact-phone { font-size: 0.72rem; color: var(--smoke); }
+
+    /* ── Address Cell ── */
+    .mc-address { font-size: 0.82rem; color: var(--slate); line-height: 1.5; max-width: 200px; }
+    .mc-pin {
+      display: inline-block; margin-top: 3px;
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      background: var(--approve-bg); color: var(--sage-dark);
+      padding: 2px 8px; border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* ── Blood Badge ── */
+    .mc-blood {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--blood-bg); color: var(--blood-txt);
+      font-size: 0.72rem; font-weight: 700;
+      border: 1.5px solid rgba(176,74,74,0.2);
+    }
+
+    /* ── Row Actions ── */
+    .mc-row-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s; }
+    table.mc-table tbody tr:hover .mc-row-actions { opacity: 1; }
+
+    .mc-act-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 8px;
+      border: 1.5px solid; background: transparent;
+      cursor: pointer; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mc-act-view  { border-color: rgba(123,167,160,0.4); color: var(--sage-dark); }
+    .mc-act-view:hover  { background: rgba(123,167,160,0.12); }
+    .mc-act-edit  { border-color: rgba(196,154,60,0.35); color: #8a6e20; }
+    .mc-act-edit:hover  { background: rgba(196,154,60,0.1); }
+    .mc-act-del   { border-color: rgba(192,105,90,0.3); color: var(--danger); }
+    .mc-act-del:hover { background: var(--danger-bg); }
+
+    /* ── Empty State ── */
+    .mc-empty {
+      text-align: center; padding: 64px 32px; color: var(--smoke);
+    }
+    .mc-empty svg { width: 56px; height: 56px; opacity: 0.3; margin-bottom: 16px; }
+    .mc-empty p { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-style: italic; }
+
+    /* ── Footer / Pagination ── */
+    .mc-footer {
+      padding: 16px 32px;
+      background: var(--parchment);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; color: var(--smoke);
+      flex-wrap: wrap; gap: 10px;
+    }
+    .mc-pagination { display: flex; gap: 4px; }
+    .mc-page-btn {
+      width: 32px; height: 32px; border: 1.5px solid var(--mist);
+      border-radius: 8px; background: white; color: var(--slate);
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    }
+    .mc-page-btn:hover { border-color: var(--sage); color: var(--sage-dark); }
+    .mc-page-btn.active { background: var(--sage-dark); border-color: var(--sage-dark); color: white; }
+    .mc-page-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+    /* ── Detail Drawer ── */
+    .mc-drawer-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(44,62,61,0.4); backdrop-filter: blur(4px);
+      z-index: 998;
+    }
+    .mc-drawer-overlay.open { display: block; }
+
+    .mc-drawer {
+      position: fixed; top: 0; right: -460px; bottom: 0; width: 440px;
+      background: var(--white);
+      border-left: 1px solid var(--mist);
+      z-index: 999; overflow-y: auto;
+      transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: -12px 0 48px rgba(44,62,61,0.12);
+    }
+    .mc-drawer.open { right: 0; }
+
+    .mc-drawer-top {
+      padding: 28px 28px 24px;
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage));
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    .mc-drawer-avatar {
+      width: 68px; height: 68px; border-radius: 18px;
+      border: 3px solid rgba(255,255,255,0.4);
+      object-fit: cover;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .mc-drawer-avatar-fallback {
+      width: 68px; height: 68px; border-radius: 18px;
+      background: rgba(255,255,255,0.2);
+      border: 3px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-size: 1.6rem;
+      color: white;
+    }
+
+    .mc-drawer-user-info { flex: 1; }
+    .mc-drawer-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: white; font-weight: 600; }
+    .mc-drawer-sub { font-size: 0.72rem; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 3px; }
+
+    .mc-drawer-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3);
+      color: white; cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .mc-drawer-close:hover { background: rgba(255,255,255,0.28); }
+
+    .mc-drawer-body { padding: 28px; }
+    .mc-drawer-section { margin-bottom: 24px; }
+    .mc-drawer-section-label {
+      font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--sage-dark); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mc-drawer-section-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--mist), transparent);
+    }
+
+    .mc-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .mc-detail-item.full { grid-column: 1 / -1; }
+    .mc-detail-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--smoke); font-weight: 500; margin-bottom: 4px; }
+    .mc-detail-value { font-size: 0.88rem; color: var(--charcoal); font-weight: 400; }
+
+    .mc-drawer-actions {
+      display: flex; gap: 10px; margin-top: 8px;
+      padding-top: 20px; border-top: 1px solid var(--parchment);
+    }
+    .mc-drawer-btn {
+      flex: 1; font-family: 'DM Sans', sans-serif;
+      padding: 10px; border-radius: 10px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; transition: all 0.18s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mc-drawer-btn.edit {
+      background: var(--approve-bg); color: var(--approve);
+      border: 1.5px solid rgba(91,158,123,0.25);
+    }
+    .mc-drawer-btn.edit:hover { background: var(--approve); color: white; }
+    .mc-drawer-btn.del {
+      background: var(--danger-bg); color: var(--danger);
+      border: 1.5px solid rgba(192,105,90,0.25);
+    }
+    .mc-drawer-btn.del:hover { background: var(--danger); color: white; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1100px) { .mc-stats { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 768px) {
+      .mc-page { padding: 24px 16px 48px; }
+      .mc-header { flex-direction: column; align-items: flex-start; }
+      .mc-stats { grid-template-columns: 1fr 1fr; }
+      .mc-card-head { flex-direction: column; align-items: flex-start; }
+      #mcSearch { width: 100%; }
+      .mc-drawer { width: 92vw; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mc-page">
+
+  <!-- ── Header ── -->
+  <header class="mc-header">
+    <div class="mc-brand">
+      <div class="mc-brand-icon">👥</div>
+      <div class="mc-brand-text">
+        <h1>Healify</h1>
+        <p>Admin · User Intelligence</p>
+      </div>
+    </div>
+    <div class="mc-header-right">
+      <div class="mc-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="mcSearch" placeholder="Search name, email, city…">
+      </div>
+      <select class="mc-select" id="genderFilter">
+        <option value="all">All Genders</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="other">Other</option>
+      </select>
+      <select class="mc-select" id="bloodFilter">
+        <option value="all">All Blood Groups</option>
+        <option value="A+">A+</option>
+        <option value="A-">A−</option>
+        <option value="B+">B+</option>
+        <option value="B-">B−</option>
+        <option value="O+">O+</option>
+        <option value="O-">O−</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB−</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- ── Stats ── -->
+{#  <div class="mc-stats">#}
+{#    <div class="mc-stat">#}
+{#      <span class="mc-stat-icon">👥</span>#}
+{#      <div class="mc-stat-num" id="statTotal">—</div>#}
+{#      <div class="mc-stat-label">Total Members</div>#}
+{#      <div class="mc-stat-sub">▲ 18 this month</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <span class="mc-stat-icon">✅</span>#}
+{#      <div class="mc-stat-num"><span id="statActive">—</span><span class="unit">%</span></div>#}
+{#      <div class="mc-stat-label">Active Sessions</div>#}
+{#      <div class="mc-stat-sub">▲ 2.4% vs last week</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <span class="mc-stat-icon">🩸</span>#}
+{#      <div class="mc-stat-num" id="statBlood">—</div>#}
+{#      <div class="mc-stat-label">Blood Groups</div>#}
+{#      <div class="mc-stat-sub neutral">All types covered</div>#}
+{#    </div>#}
+{#    <div class="mc-stat">#}
+{#      <span class="mc-stat-icon">🌍</span>#}
+{#      <div class="mc-stat-num" id="statCities">—</div>#}
+{#      <div class="mc-stat-label">Cities Covered</div>#}
+{#      <div class="mc-stat-sub">▲ 5 new cities</div>#}
+{#    </div>#}
+{#  </div>#}
+
+  <!-- ── Card ── -->
+  <div class="mc-card">
+
+    <!-- Card Header -->
+    <div class="mc-card-head">
+      <div>
+        <div class="mc-card-title">Member Registry</div>
+        <div class="mc-card-subtitle">Registered users — Confidential</div>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="mc-filters">
+      <span class="mc-filter-label">Filter:</span>
+      <button class="mc-filter-tab active" data-filter="all">All Members</button>
+      <button class="mc-filter-tab" data-filter="male">Male</button>
+      <button class="mc-filter-tab" data-filter="female">Female</button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="mc-toolbar">
+      <span class="mc-filter-label">Sort:</span>
+      <button class="mc-sort-btn active" data-sort="id">Default</button>
+      <button class="mc-sort-btn" data-sort="name">A → Z</button>
+      <button class="mc-sort-btn" data-sort="dob">By Age</button>
+      <span class="mc-toolbar-count" id="countDisplay">Showing <strong>—</strong> members</span>
+    </div>
+
+    <!-- Table -->
+    <div class="mc-table-wrap">
+      <table class="mc-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Member</th>
+            <th>Gender</th>
+            <th>Date of Birth</th>
+            <th>Contact</th>
+            <th>Address</th>
+            <th>Blood</th>
+            <th>Alert</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          {% for i in data %}
+          <tr
+            data-name="{{ i.name|lower }}"
+            data-email="{{ i.email|lower }}"
+            data-city="{{ i.city|lower }}"
+            data-state="{{ i.state|lower }}"
+            data-gender="{{ i.gender|lower }}"
+            data-blood="{{ i.bloodgroup }}"
+            data-id="{{ i.id }}"
+            data-dob="{{ i.dob }}"
+            data-phone="{{ i.phone }}"
+            data-place="{{ i.place }}"
+            data-pin="{{ i.pin }}"
+            data-photo="{{ i.photo }}"
+            onclick="openDrawer(this)"
+          >
+            <td style="color:var(--smoke); font-size:0.8rem;">{{ forloop.counter }}</td>
+
+            <!-- Member cell -->
+            <td>
+              <div class="mc-user-cell">
+                {% if i.photo %}
+                <img src="{{ i.photo }}" class="mc-avatar" alt="{{ i.name }}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="mc-avatar-fallback" style="display:none;">{{ i.name|first|upper }}</div>
+                {% else %}
+                <div class="mc-avatar-fallback">{{ i.name|first|upper }}</div>
+                {% endif %}
+                <div>
+                  <div class="mc-user-name">{{ i.name }}</div>
+                  <div class="mc-user-id">ID-{{ forloop.counter|stringformat:"04d" }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Gender -->
+            <td>
+              <span class="mc-gender {% if i.gender == 'Male' %}male{% elif i.gender == 'Female' %}female{% else %}other{% endif %}">
+                {% if i.gender == 'Male' %}♂{% elif i.gender == 'Female' %}♀{% else %}⚧{% endif %}
+                {{ i.gender }}
+              </span>
+            </td>
+
+            <!-- DOB -->
+            <td>
+              <div class="mc-dob">
+                <span class="mc-dob-date">{{ i.dob }}</span>
+                <span class="mc-dob-age" data-dob="{{ i.dob }}">—</span>
+              </div>
+            </td>
+
+            <!-- Contact -->
+            <td>
+              <div class="mc-contact">
+                <span class="mc-contact-email">{{ i.email }}</span>
+                <span class="mc-contact-phone">{{ i.phone }}</span>
+              </div>
+            </td>
+
+            <!-- Address -->
+            <td>
+              <div class="mc-address">
+                {{ i.place }}, {{ i.city }}<br>{{ i.state }}
+                <span class="mc-pin">{{ i.pin }}</span>
+              </div>
+            </td>
+
+            <!-- Blood -->
+            <td><div class="mc-blood">{{ i.bloodgroup }}</div></td>
+
+           <td>
+              <div class="mc-row-actions">
+                <a href="/myapp/adminfinduserstress/{{ i.id }}" class="mc-act-btn mc-act-view">👁 Stress</a>
+              </div>
+            </td>
+
+            <!-- Actions -->
+            <td>
+              <div class="mc-row-actions">
+                <button class="mc-act-btn mc-act-view" onclick="event.stopPropagation(); openDrawer(this.closest('tr'))">👁 View</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="mc-empty" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <p>No members match this filter.</p>
+      </div>
+    </div>
+
+    <!-- Footer / Pagination -->
+    <div class="mc-footer">
+      <span id="rowCount">Showing all results</span>
+      <div class="mc-pagination" id="pagination"></div>
+    </div>
+
+  </div><!-- /.mc-card -->
+</div><!-- /.mc-page -->
+
+
+<!-- ── Detail Drawer ── -->
+<div class="mc-drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="mc-drawer" id="userDrawer">
+  <div class="mc-drawer-top">
+    <div id="drawerAvatar"></div>
+    <div class="mc-drawer-user-info">
+      <div class="mc-drawer-name" id="drawerName">—</div>
+      <div class="mc-drawer-sub" id="drawerSub">Member Profile</div>
+    </div>
+    <button class="mc-drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="mc-drawer-body" id="drawerBody"></div>
+</div>
+
+
+<script>
+  /* ── Age calculation ── */
+  function calcAge(dobStr) {
+    if (!dobStr) return '—';
+    const d = new Date(dobStr), now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;
+    return isNaN(age) ? '—' : age;
+  }
+
+  function fmtDob(dobStr) {
+    if (!dobStr) return dobStr;
+    const d = new Date(dobStr);
+    if (isNaN(d)) return dobStr;
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  /* Fill age labels rendered by Django */
+  document.querySelectorAll('.mc-dob-age[data-dob]').forEach(el => {
+    const age = calcAge(el.dataset.dob);
+    el.textContent = age !== '—' ? `${age} yrs` : '—';
+  });
+
+  /* ── Stats counters ── */
+  const allRows = Array.from(document.querySelectorAll('#usersBody tr[data-id]'));
+  const uniqueCities = new Set(allRows.map(r => r.dataset.city)).size;
+  const uniqueBloods = new Set(allRows.map(r => r.dataset.blood)).size;
+
+  animateNum('statTotal',  allRows.length);
+  animateNum('statActive', 91);
+  animateNum('statBlood',  uniqueBloods);
+  animateNum('statCities', uniqueCities);
+
+  function animateNum(id, target) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let cur = 0;
+    const step = Math.ceil(target / 25) || 1;
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur;
+      if (cur >= target) clearInterval(t);
+    }, 32);
+  }
+
+  /* ── Filtering & pagination ── */
+  const PAGE_SIZE = 8;
+  let currentPage  = 1;
+  let activeFilter = 'all';
+  let activeSort   = 'id';
+  let searchQ      = '';
+  let bloodFilter  = 'all';
+
+  function getVisible() {
+    return allRows.filter(r => {
+      const matchFilter = activeFilter === 'all' || r.dataset.gender === activeFilter;
+      const matchBlood  = bloodFilter === 'all'  || r.dataset.blood  === bloodFilter;
+      const matchSearch = !searchQ ||
+        r.dataset.name.includes(searchQ)  ||
+        r.dataset.email.includes(searchQ) ||
+        r.dataset.city.includes(searchQ)  ||
+        r.dataset.state.includes(searchQ);
+      return matchFilter && matchBlood && matchSearch;
+    });
+  }
+
+  function getSorted(rows) {
+    const arr = [...rows];
+    if (activeSort === 'name') arr.sort((a,b) => a.dataset.name.localeCompare(b.dataset.name));
+    if (activeSort === 'dob')  arr.sort((a,b) => new Date(a.dataset.dob) - new Date(b.dataset.dob));
+    return arr;
+  }
+
+  function applyFilters() {
+    const visible = getSorted(getVisible());
+    const total   = visible.length;
+    const pages   = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > pages) currentPage = pages;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const slice = new Set(visible.slice(start, start + PAGE_SIZE));
+
+    allRows.forEach(r => {
+      r.style.display = slice.has(r) ? '' : 'none';
+    });
+
+    document.getElementById('emptyState').style.display = total === 0 ? 'block' : 'none';
+    document.getElementById('countDisplay').innerHTML =
+      `Showing <strong>${total}</strong> member${total !== 1 ? 's' : ''}`;
+    document.getElementById('rowCount').textContent =
+      total === allRows.length
+        ? `Showing all ${allRows.length} members`
+        : `Showing ${total} of ${allRows.length} members`;
+
+    renderPagination(pages);
+  }
+
+  function renderPagination(pages) {
+    const ctrl = document.getElementById('pagination');
+    let html = `<button class="mc-page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+    for (let p = 1; p <= pages; p++) {
+      if (pages > 7 && p > 2 && p < pages-1 && Math.abs(p-currentPage) > 1) {
+        if (p === 3 || p === pages-2) html += `<button class="mc-page-btn" disabled>…</button>`;
+        continue;
+      }
+      html += `<button class="mc-page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    }
+    html += `<button class="mc-page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;
+    ctrl.innerHTML = html;
+  }
+
+  function goPage(p) {
+    const pages = Math.ceil(getVisible().length / PAGE_SIZE);
+    if (p < 1 || p > pages) return;
+    currentPage = p;
+    applyFilters();
+  }
+
+  /* Filter tabs */
+  document.querySelectorAll('.mc-filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mc-filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFilter = tab.dataset.filter;
+      currentPage = 1; applyFilters();
+    });
+  });
+
+  /* Sort buttons */
+  document.querySelectorAll('.mc-sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mc-sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSort = btn.dataset.sort;
+      currentPage = 1; applyFilters();
+    });
+  });
+
+  /* Search */
+  document.getElementById('mcSearch').addEventListener('input', e => {
+    searchQ = e.target.value.toLowerCase().trim();
+    currentPage = 1; applyFilters();
+  });
+
+  /* Gender filter (select) */
+  document.getElementById('genderFilter').addEventListener('change', e => {
+    activeFilter = e.target.value;
+    document.querySelectorAll('.mc-filter-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.filter === activeFilter);
+    });
+    currentPage = 1; applyFilters();
+  });
+
+  /* Blood filter */
+  document.getElementById('bloodFilter').addEventListener('change', e => {
+    bloodFilter = e.target.value;
+    currentPage = 1; applyFilters();
+  });
+
+  /* ── Detail Drawer ── */
+  function openDrawer(row) {
+    const d = row.dataset;
+    const name  = row.querySelector('.mc-user-name')?.textContent || d.name;
+    const photo = d.photo;
+    const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+
+    document.getElementById('drawerAvatar').innerHTML = photo
+      ? `<img src="${photo}" class="mc-drawer-avatar" alt="${name}" onerror="this.outerHTML='<div class=\\'mc-drawer-avatar-fallback\\'>${initials}</div>'">`
+      : `<div class="mc-drawer-avatar-fallback">${initials}</div>`;
+
+    document.getElementById('drawerName').textContent = name;
+    document.getElementById('drawerSub').textContent =
+      `ID-${d.id.padStart(4,'0')} · ${d.gender} · ${calcAge(d.dob)} yrs`;
+
+    const gClass  = d.gender === 'male' ? 'male' : d.gender === 'female' ? 'female' : 'other';
+    const gSymbol = d.gender === 'male' ? '♂'   : d.gender === 'female' ? '♀'      : '⚧';
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="mc-drawer-section">
+        <div class="mc-drawer-section-label">Personal Details</div>
+        <div class="mc-detail-grid">
+          <div class="mc-detail-item full">
+            <div class="mc-detail-label">Full Name</div>
+            <div class="mc-detail-value">${name}</div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">Gender</div>
+            <div class="mc-detail-value"><span class="mc-gender ${gClass}">${gSymbol} ${d.gender}</span></div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">Blood Group</div>
+            <div class="mc-detail-value"><div class="mc-blood">${d.blood}</div></div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">Date of Birth</div>
+            <div class="mc-detail-value">${fmtDob(d.dob)}</div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">Age</div>
+            <div class="mc-detail-value">${calcAge(d.dob)} years</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mc-drawer-section">
+        <div class="mc-drawer-section-label">Contact Information</div>
+        <div class="mc-detail-grid">
+          <div class="mc-detail-item full">
+            <div class="mc-detail-label">Email</div>
+            <div class="mc-detail-value">${d.email}</div>
+          </div>
+          <div class="mc-detail-item full">
+            <div class="mc-detail-label">Phone</div>
+            <div class="mc-detail-value">${d.phone}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mc-drawer-section">
+        <div class="mc-drawer-section-label">Address</div>
+        <div class="mc-detail-grid">
+          <div class="mc-detail-item full">
+            <div class="mc-detail-label">Locality</div>
+            <div class="mc-detail-value">${d.place}</div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">City</div>
+            <div class="mc-detail-value">${d.city}</div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">State</div>
+            <div class="mc-detail-value">${d.state}</div>
+          </div>
+          <div class="mc-detail-item">
+            <div class="mc-detail-label">PIN</div>
+            <div class="mc-detail-value"><span class="mc-pin">${d.pin}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mc-drawer-actions">
+        <button class="mc-drawer-btn edit">✏ Edit Profile</button>
+        <button class="mc-drawer-btn del">🗑 Remove</button>
+      </div>
+    `;
+
+    document.getElementById('userDrawer').classList.add('open');
+    document.getElementById('drawerOverlay').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('userDrawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+  }
+
+  /* ── Init ── */
+  applyFilters();
+</script>
+
+</body>
+</html>
+{% endblock %}

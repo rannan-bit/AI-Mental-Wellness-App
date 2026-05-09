@@ -1,0 +1,719 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    --glass: rgba(255,255,255,0.50);
+    --glass-border: rgba(255,255,255,0.74);
+  }
+
+  .an-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Mesh background ── */
+  .an-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(179,168,240,0.50) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(155,196,230,0.42) 0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(145,210,180,0.38) 0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(224,160,190,0.34) 0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(200,195,248,0.18) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .an-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(124,111,205,0.09) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .an-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .an-orb-1 { width:440px;height:440px; background:rgba(175,165,235,0.44); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .an-orb-2 { width:300px;height:300px; background:rgba(150,192,228,0.36); top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .an-orb-3 { width:260px;height:260px; background:rgba(140,205,175,0.34); bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Page layout ── */
+  .an-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1100px; margin: 0 auto;
+  }
+
+  /* ── Glass utility ── */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 40px rgba(100,90,200,0.10), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .an-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+
+  .an-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .an-breadcrumb a { color: var(--ap); text-decoration:none; font-weight:500; }
+  .an-breadcrumb a:hover { text-decoration:underline; }
+  .an-breadcrumb-sep { opacity:.4; }
+
+  .an-add-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: var(--r-md); border: none; cursor: pointer;
+    background: linear-gradient(135deg, #7C6FCD, #4587D0);
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: .84rem; font-weight: 600; letter-spacing: .02em;
+    box-shadow: 0 4px 16px rgba(124,111,205,0.30);
+    text-decoration: none; transition: all .22s;
+  }
+  .an-add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(124,111,205,0.40); color:#fff; }
+
+  /* ── Page header ── */
+  .an-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .an-eyebrow {
+    font-size: .69rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--ap); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .an-eyebrow::before { content:''; width:16px; height:2px; background:var(--ap); border-radius:2px; }
+  .an-htitle {
+    font-family: 'Fraunces', serif; font-weight: 400; font-size: 1.9rem;
+    color: var(--tp); letter-spacing: -.4px; line-height: 1.1;
+  }
+  .an-htitle em { color: var(--ap); font-style: italic; }
+  .an-hsub { font-size: .8rem; color: var(--ts); margin-top: 6px; line-height: 1.6; }
+
+  /* ── Stat strip ── */
+  .an-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  .an-stat {
+    border-radius: var(--r-lg); padding: 16px 18px; position: relative; overflow: hidden;
+  }
+  .an-stat::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), transparent);
+    pointer-events:none;
+  }
+  .an-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .an-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .an-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .an-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.1; }
+
+  .an-stat.tot  { border-color:rgba(124,111,205,0.18); } .an-stat.tot .an-stat-val  { color:var(--ap); }
+  .an-stat.easy { border-color:rgba(72,169,122,0.18);  } .an-stat.easy .an-stat-val { color:var(--ag); }
+  .an-stat.med  { border-color:rgba(200,146,42,0.18);  } .an-stat.med .an-stat-val  { color:var(--aa); }
+  .an-stat.hard { border-color:rgba(224,92,120,0.18);  } .an-stat.hard .an-stat-val { color:var(--ar); }
+
+  /* ── Main card ── */
+  .an-card {
+    border-radius: var(--r-xl); overflow: hidden;
+    animation: fadeUp .5s .16s ease both;
+  }
+
+  /* Shimmer bar */
+  .an-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #A78BFA,#818CF8,#4587D0,#52B788,#F59E0B,#E879A0,#A78BFA);
+    background-size: 200% 100%;
+    animation: barRoll 7s linear infinite;
+  }
+  @keyframes barRoll{0%{background-position:0%}100%{background-position:200%}}
+
+  /* ── Toolbar ── */
+  .an-toolbar {
+    padding: 18px 24px 16px;
+    border-bottom: 1px solid rgba(124,111,205,0.09);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .an-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px; flex:1;
+  }
+  .an-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:rgba(124,111,205,0.1); color:var(--ap);
+    border:1px solid rgba(124,111,205,0.18);
+  }
+
+  .an-search-wrap { position:relative; }
+  .an-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .an-search {
+    background:rgba(255,255,255,0.5); border:1px solid rgba(124,111,205,0.16);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:190px;
+  }
+  .an-search::placeholder { color:var(--tm); }
+  .an-search:focus { border-color:rgba(124,111,205,0.40); background:rgba(255,255,255,0.78); box-shadow:0 0 0 3px rgba(124,111,205,0.08); }
+
+  /* Level filter pills */
+  .an-filters { display:flex; gap:6px; flex-wrap:wrap; }
+  .an-pill {
+    padding:6px 13px; border-radius:20px; cursor:pointer;
+    font-size:.72rem; font-weight:600;
+    background:rgba(255,255,255,0.45); border:1px solid rgba(124,111,205,0.13);
+    color:var(--ts); transition:all .18s; user-select:none;
+  }
+  .an-pill:hover { background:rgba(255,255,255,0.78); color:var(--tp); }
+  .an-pill.active        { border-color:rgba(124,111,205,0.38); background:rgba(124,111,205,0.10); color:var(--ap); }
+  .an-pill.active.easy-f { border-color:rgba(72,169,122,0.38);  background:rgba(72,169,122,0.10);  color:var(--ag); }
+  .an-pill.active.med-f  { border-color:rgba(200,146,42,0.38);  background:rgba(200,146,42,0.10);  color:var(--aa); }
+  .an-pill.active.hard-f { border-color:rgba(224,92,120,0.38);  background:rgba(224,92,120,0.10);  color:var(--ar); }
+
+  /* ── Table ── */
+  .an-table-wrap { overflow-x:auto; }
+  table.an-table { width:100%; border-collapse:collapse; }
+
+  table.an-table thead tr { border-bottom:1px solid rgba(124,111,205,0.10); }
+  table.an-table thead th {
+    padding:12px 20px;
+    font-size:.67rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase;
+    color:var(--tm); white-space:nowrap; cursor:pointer; user-select:none; transition:color .18s;
+  }
+  table.an-table thead th:hover { color:var(--ts); }
+  table.an-table thead th .si { opacity:.3; margin-left:4px; font-size:.58rem; }
+  table.an-table thead th.sorted { color:var(--ap); }
+  table.an-table thead th.sorted .si { opacity:1; }
+
+  table.an-table tbody tr {
+    border-bottom:1px solid rgba(124,111,205,0.07);
+    transition:background .18s;
+    animation:rowIn .42s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.an-table tbody tr:hover { background:rgba(124,111,205,0.04); }
+  table.an-table tbody tr:last-child { border-bottom:none; }
+
+  table.an-table td {
+    padding:15px 20px; font-size:.85rem; color:var(--ts); vertical-align:middle;
+  }
+  table.an-table td:first-child { color:var(--tm); font-size:.72rem; font-weight:600; }
+
+  /* Title cell */
+  .an-title-cell { display:flex; align-items:center; gap:12px; }
+  .an-word-icon {
+    width:36px;height:36px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg,rgba(124,111,205,0.16),rgba(69,135,208,0.10));
+    border:1px solid rgba(255,255,255,0.65);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;
+    box-shadow:0 2px 8px rgba(124,111,205,0.10);
+  }
+  .an-title-text { font-size:.87rem; font-weight:600; color:var(--tp); }
+  .an-title-id   { font-size:.68rem; color:var(--tm); margin-top:1px; }
+
+  /* Shuffled word cell — letter tiles */
+  .an-tiles { display:flex; gap:4px; flex-wrap:wrap; }
+  .an-tile {
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:30px;border-radius:7px;
+    background:rgba(255,255,255,0.55);
+    border:1px solid rgba(124,111,205,0.16);
+    font-size:.8rem;font-weight:700;color:var(--ap);
+    font-family:'Fraunces',serif;
+    box-shadow:0 2px 6px rgba(124,111,205,0.08);
+    transition:transform .18s;
+  }
+  .an-tile:hover { transform:translateY(-2px) scale(1.08); }
+  .an-tile.space {
+    background:transparent;border-color:transparent;
+    box-shadow:none;width:8px;
+  }
+
+  /* Level badge */
+  .an-level {
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 12px;border-radius:20px;
+    font-size:.71rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .an-level-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+  .an-level.easy { background:rgba(72,169,122,0.12); color:var(--ag); border:1px solid rgba(72,169,122,0.22); }
+  .an-level.easy .an-level-dot { background:var(--ag); }
+  .an-level.medium,.an-level.med {
+    background:rgba(200,146,42,0.12); color:var(--aa); border:1px solid rgba(200,146,42,0.22);
+  }
+  .an-level.medium .an-level-dot,.an-level.med .an-level-dot { background:var(--aa); }
+  .an-level.hard { background:rgba(224,92,120,0.12); color:var(--ar); border:1px solid rgba(224,92,120,0.22); }
+  .an-level.hard .an-level-dot { background:var(--ar); }
+
+  /* Delete button */
+  .an-del-btn {
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 14px;border-radius:9px;
+    background:rgba(224,92,120,0.08);color:var(--ar);
+    border:1px solid rgba(224,92,120,0.18);
+    font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+    cursor:pointer;text-decoration:none;transition:all .18s;
+  }
+  .an-del-btn:hover { background:rgba(224,92,120,0.18); transform:translateY(-1px); box-shadow:0 4px 12px rgba(224,92,120,0.14); color:var(--ar); }
+  .an-del-btn:active { transform:translateY(0); }
+
+  /* ── Table footer ── */
+  .an-footer {
+    padding:15px 24px;
+    border-top:1px solid rgba(124,111,205,0.09);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .an-footer-info { font-size:.74rem; color:var(--tm); }
+  .an-footer-info strong { color:var(--ts); }
+  .an-pagination { display:flex; gap:5px; }
+  .an-pg-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(124,111,205,0.16);
+    background:rgba(255,255,255,0.45);color:var(--ts);
+    font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;
+    cursor:pointer;transition:all .18s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .an-pg-btn:hover  { background:rgba(255,255,255,0.82);color:var(--tp); }
+  .an-pg-btn.active { background:rgba(124,111,205,0.12);color:var(--ap);border-color:rgba(124,111,205,0.30); }
+
+  /* ── Empty state ── */
+  .an-empty {
+    padding:60px 24px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .an-empty-ico { font-size:2.8rem;opacity:.25; }
+  .an-empty-txt { font-size:.85rem;color:var(--tm); }
+
+  /* ── Delete modal ── */
+  .an-modal-overlay {
+    position:fixed;inset:0;z-index:100;
+    background:rgba(20,18,40,0.45);
+    backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;
+  }
+  .an-modal-overlay.show { display:flex; animation:fadeOverlay .2s ease; }
+  @keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+
+  .an-modal {
+    border-radius:var(--r-xl);padding:36px 36px 30px;
+    max-width:400px;width:calc(100% - 40px);
+    animation:modalIn .3s cubic-bezier(.22,.68,0,1.2) both;
+    position:relative;overflow:hidden;
+  }
+  @keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+  .an-modal-bar {
+    position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--ar),rgba(224,92,120,.4));
+  }
+  .an-modal-ico  { font-size:2.4rem; margin-bottom:14px; }
+  .an-modal-title{
+    font-family:'Fraunces',serif;font-weight:400;font-size:1.3rem;
+    color:var(--tp);margin-bottom:8px;
+  }
+  .an-modal-sub  { font-size:.8rem;color:var(--ts);line-height:1.65;margin-bottom:22px; }
+  .an-modal-word {
+    display:inline-block;padding:6px 14px;border-radius:8px;
+    background:rgba(124,111,205,0.1);color:var(--ap);
+    font-weight:700;font-size:.85rem;border:1px solid rgba(124,111,205,0.18);
+    margin-bottom:22px;
+  }
+  .an-modal-actions { display:flex;gap:10px;justify-content:flex-end; }
+  .an-modal-cancel {
+    padding:10px 20px;border-radius:var(--r-md);
+    background:rgba(255,255,255,0.55);color:var(--ts);
+    border:1.5px solid rgba(124,111,205,0.16);
+    font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;
+    cursor:pointer;transition:all .18s;
+  }
+  .an-modal-cancel:hover { background:rgba(255,255,255,0.9);color:var(--tp); }
+  .an-modal-confirm {
+    padding:10px 22px;border-radius:var(--r-md);
+    background:linear-gradient(135deg,#E05C78,#C84060);
+    color:#fff;border:none;
+    font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+    cursor:pointer;transition:all .22s;
+    box-shadow:0 4px 14px rgba(224,92,120,0.30);
+    display:flex;align-items:center;gap:7px;
+  }
+  .an-modal-confirm:hover { transform:translateY(-1px);box-shadow:0 7px 18px rgba(224,92,120,0.38); }
+
+  @media(max-width:700px){
+    .an-page{padding:24px 14px 60px;}
+    .an-stats{grid-template-columns:repeat(2,1fr);}
+    .an-toolbar{gap:10px;}
+    .an-search{width:140px;}
+    .an-tiles{gap:3px;}
+    .an-tile{width:24px;height:26px;font-size:.72rem;border-radius:5px;}
+  }
+</style>
+
+<div class="an-wrap">
+  <div class="an-mesh"></div>
+  <div class="an-dots"></div>
+  <div class="an-orb an-orb-1"></div>
+  <div class="an-orb an-orb-2"></div>
+  <div class="an-orb an-orb-3"></div>
+
+  <div class="an-page">
+
+    <!-- Topbar -->
+    <div class="an-topbar">
+      <div class="an-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="an-breadcrumb-sep">›</span>
+        <span>Cognitive Puzzles</span>
+        <span class="an-breadcrumb-sep">›</span>
+        <span>Anagrams</span>
+      </div>
+      <a href="/myapp/addanagram_get/" class="an-add-btn">
+        ＋ Add Anagram
+      </a>
+    </div>
+
+    <!-- Page header -->
+    <div class="an-header">
+      <div class="an-eyebrow">Cognitive Wellness · Word Puzzles</div>
+      <h1 class="an-htitle">Anagram <em>Library</em></h1>
+      <p class="an-hsub">Manage word-unscramble puzzles used in cognitive wellness activities across the platform.</p>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="an-stats">
+      <div class="an-stat glass tot">
+        <div class="an-stat-label">Total Puzzles</div>
+        <div class="an-stat-val" id="statTotal">—</div>
+        <div class="an-stat-sub">All anagrams</div>
+        <span class="an-stat-ico">🔤</span>
+      </div>
+      <div class="an-stat glass easy">
+        <div class="an-stat-label">Easy</div>
+        <div class="an-stat-val" id="statEasy">—</div>
+        <div class="an-stat-sub">Beginner level</div>
+        <span class="an-stat-ico">🌱</span>
+      </div>
+      <div class="an-stat glass med">
+        <div class="an-stat-label">Medium</div>
+        <div class="an-stat-val" id="statMed">—</div>
+        <div class="an-stat-sub">Intermediate</div>
+        <span class="an-stat-ico">⚡</span>
+      </div>
+      <div class="an-stat glass hard">
+        <div class="an-stat-label">Hard</div>
+        <div class="an-stat-val" id="statHard">—</div>
+        <div class="an-stat-sub">Advanced</div>
+        <span class="an-stat-ico">🧩</span>
+      </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="an-card glass">
+      <div class="an-bar"></div>
+
+      <!-- Toolbar -->
+      <div class="an-toolbar">
+        <div class="an-toolbar-title">
+          Puzzle Feed
+          <span class="an-count-pill" id="countPill">{{ data|length }}</span>
+        </div>
+        <div class="an-search-wrap">
+          <span class="an-search-ico">🔍</span>
+          <input class="an-search" id="searchInput" type="text" placeholder="Search word or title…">
+        </div>
+        <div class="an-filters">
+          <span class="an-pill active" data-filter="all">All</span>
+          <span class="an-pill easy-f" data-filter="easy">🌱 Easy</span>
+          <span class="an-pill med-f"  data-filter="medium">⚡ Medium</span>
+          <span class="an-pill hard-f" data-filter="hard">🧩 Hard</span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="an-table-wrap">
+        <table class="an-table" id="anagramTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Word / Title <span class="si">↕</span></th>
+              <th>Shuffled Letters</th>
+              <th>Difficulty <span class="si">↕</span></th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="anagramBody">
+            {% for i in data %}
+            <tr data-level="{{ i.level|lower }}"
+                data-title="{{ i.text|lower }}"
+                style="animation-delay:{{ forloop.counter0 }}0ms">
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                <div class="an-title-cell">
+                  <div class="an-word-icon">🔤</div>
+                  <div>
+                    <div class="an-title-text">{{ i.text }}</div>
+                    <div class="an-title-id">#AN-{{ i.id }}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <div class="an-tiles">
+                  {% for ch in i.shuffled %}
+                    {% if ch == ' ' %}
+                      <span class="an-tile space"></span>
+                    {% else %}
+                      <span class="an-tile">{{ ch|upper }}</span>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </td>
+
+              <td>
+                {% if i.level|lower == 'easy' %}
+                  <span class="an-level easy"><span class="an-level-dot"></span>Easy</span>
+                {% elif i.level|lower == 'medium' or i.level|lower == 'med' %}
+                  <span class="an-level medium"><span class="an-level-dot"></span>Medium</span>
+                {% elif i.level|lower == 'hard' %}
+                  <span class="an-level hard"><span class="an-level-dot"></span>Hard</span>
+                {% else %}
+                  <span class="an-level easy"><span class="an-level-dot"></span>{{ i.level }}</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <a href="javascript:void(0)"
+                   class="an-del-btn"
+                   onclick="openDeleteModal('{{ i.id }}','{{ i.text }}')">
+                  🗑 Delete
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="an-empty">
+                  <span class="an-empty-ico">🔤</span>
+                  <span class="an-empty-txt">No anagram puzzles yet. Add one to get started.</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="an-footer">
+        <div class="an-footer-info">
+          Showing <strong id="visibleCount">{{ data|length }}</strong> of <strong>{{ data|length }}</strong> puzzles
+        </div>
+        <div class="an-pagination" id="pagination"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Delete confirmation modal ── -->
+<div class="an-modal-overlay" id="deleteModal">
+  <div class="an-modal glass">
+    <div class="an-modal-bar"></div>
+    <div class="an-modal-ico">🗑️</div>
+    <div class="an-modal-title">Delete this puzzle?</div>
+    <div class="an-modal-sub">
+      This will permanently remove the anagram from the wellness library.
+      Users will no longer see this puzzle. This action cannot be undone.
+    </div>
+    <div class="an-modal-word" id="modalWord"></div>
+    <div class="an-modal-actions">
+      <button class="an-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <a class="an-modal-confirm" id="modalConfirmBtn" href="#">
+        🗑 Yes, Delete
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Stats ──
+  function calcStats() {
+    const rows = document.querySelectorAll('#anagramBody tr[data-level]');
+    let tot=0, easy=0, med=0, hard=0;
+    rows.forEach(r => {
+      tot++;
+      const l = r.dataset.level;
+      if (l==='easy')                   easy++;
+      else if (l==='medium'||l==='med') med++;
+      else if (l==='hard')              hard++;
+    });
+    document.getElementById('statTotal').textContent = tot;
+    document.getElementById('statEasy').textContent  = easy;
+    document.getElementById('statMed').textContent   = med;
+    document.getElementById('statHard').textContent  = hard;
+  }
+  calcStats();
+
+  // ── Filter + search + pagination ──
+  const allRows = Array.from(document.querySelectorAll('#anagramBody tr[data-level]'));
+  let currentFilter = 'all';
+  let currentSearch = '';
+  const PER_PAGE = 10;
+  let currentPage = 1;
+
+  document.querySelectorAll('.an-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.an-pill').forEach(p =>
+        p.classList.remove('active','easy-f','med-f','hard-f'));
+      const f = pill.dataset.filter;
+      pill.classList.add('active');
+      if (f==='easy')   pill.classList.add('easy-f');
+      if (f==='medium') pill.classList.add('med-f');
+      if (f==='hard')   pill.classList.add('hard-f');
+      currentFilter = f; currentPage = 1; render();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function(){
+    currentSearch = this.value.toLowerCase(); currentPage = 1; render();
+  });
+
+  function render() {
+    const filtered = allRows.filter(r => {
+      const lvl   = r.dataset.level || '';
+      const title = r.dataset.title || '';
+      const mF = currentFilter==='all' || lvl===currentFilter ||
+                 (currentFilter==='medium' && (lvl==='medium'||lvl==='med'));
+      const mS = !currentSearch || title.includes(currentSearch) || lvl.includes(currentSearch);
+      return mF && mS;
+    });
+    allRows.forEach(r => r.style.display='none');
+    const total  = filtered.length;
+    const pages  = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > pages) currentPage = pages;
+    const slice  = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+    slice.forEach((r,i) => { r.style.display=''; r.style.animationDelay=(i*0.03)+'s'; });
+    document.getElementById('visibleCount').textContent = slice.length;
+    document.getElementById('countPill').textContent    = total;
+    renderPagination(pages);
+  }
+
+  function renderPagination(pages) {
+    const pg = document.getElementById('pagination');
+    pg.innerHTML = '';
+    for (let i=1;i<=pages;i++) {
+      const b = document.createElement('button');
+      b.className = 'an-pg-btn' + (i===currentPage?' active':'');
+      b.textContent = i;
+      b.onclick = () => { currentPage=i; render(); };
+      pg.appendChild(b);
+    }
+  }
+  render();
+
+  // ── Delete modal ──
+  function openDeleteModal(id, title) {
+    document.getElementById('modalWord').textContent = '🔤 ' + title;
+    document.getElementById('modalConfirmBtn').href  = '/myapp/deleteanagram/' + id;
+    document.getElementById('deleteModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key==='Escape') closeDeleteModal(); });
+</script>
+
+{% endblock %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Anagram</title>#}
+{#  <!-- Bootstrap CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h2 class="mb-4">Anagram</h2>#}
+{#    <table id="registrationTable" class="table table-striped table-bordered">#}
+{#      <thead>#}
+{#        <tr>#}
+{#          <th>#</th>#}
+{#          <th>Title</th>#}
+{#          <th>Shuffled</th>#}
+{#          <th>Level</th>#}
+{#          <th>Action</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        <!-- Sample Data Row -->#}
+{#        {% for i in data %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td> {{ i.text }}</td>#}
+{#          <td> {{ i.shuffled }}</td>#}
+{#          <td> {{ i.level }}</td>#}
+{##}
+{#          <td><a href="/myapp/deleteanagram/{{ i.id }}" onclick="return confirm('are you sure')" class="btn btn-danger">Delete</a>#}
+{#         </td>#}
+{##}
+{#        </tr>#}
+{#        {% endfor %}#}
+{##}
+{#        <!-- Add more rows dynamically from backend -->#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{##}
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{#  <script>#}
+{#    $(document).ready(function () {#}
+{#      $('#registrationTable').DataTable();#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}

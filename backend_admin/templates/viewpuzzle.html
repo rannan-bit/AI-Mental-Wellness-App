@@ -1,0 +1,776 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface: #F4F3FF;
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E05C78;
+    --aa: #C8922A;
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+    --r-xl: 28px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    /* Puzzle accent — teal/mint */
+    --pz: #3ABFB0;
+    --pz-dim: #27938A;
+    --pz-bg: rgba(58,191,176,0.09);
+    --pz-border: rgba(58,191,176,0.24);
+  }
+
+  .pz-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--tp);
+  }
+
+  /* ── Animated mesh — teal/mint tones ── */
+  .pz-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at  6%  6%,  rgba(155,230,220,0.42) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 42% at 92% 12%,  rgba(124,111,205,0.30) 0%, transparent 62%),
+      radial-gradient(ellipse 52% 46% at 16% 84%,  rgba(69,135,208,0.24)  0%, transparent 62%),
+      radial-gradient(ellipse 40% 36% at 80% 78%,  rgba(58,191,176,0.18)  0%, transparent 58%),
+      radial-gradient(ellipse 32% 28% at 50% 50%,  rgba(200,240,235,0.20) 0%, transparent 52%);
+    animation: meshPulse 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshPulse { 0%{opacity:.85;transform:scale(1)} 100%{opacity:1;transform:scale(1.018)} }
+
+  .pz-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(58,191,176,0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .pz-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(72px); mix-blend-mode: multiply; }
+  .pz-orb-1 { width:440px;height:440px; background:rgba(155,230,220,0.42); top:-100px; left:-80px;  animation:oF1 13s ease-in-out infinite; }
+  .pz-orb-2 { width:300px;height:300px; background:rgba(124,111,205,0.28); top:44%;   right:-80px; animation:oF2 16s ease-in-out infinite; }
+  .pz-orb-3 { width:260px;height:260px; background:rgba(58,191,176,0.22);  bottom:-50px;left:40%;  animation:oF3 11s ease-in-out infinite; }
+  @keyframes oF1{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,28px)}}
+  @keyframes oF2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,20px)}}
+  @keyframes oF3{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,-18px)}}
+
+  /* ── Layout ── */
+  .pz-page {
+    position: relative; z-index: 1; min-height: 100vh;
+    padding: 40px 32px 80px; max-width: 1280px; margin: 0 auto;
+  }
+
+  /* ── Glass ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: 0 8px 40px rgba(58,191,176,0.08), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  /* ── Topbar ── */
+  .pz-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+
+  .pz-breadcrumb {
+    display: flex; align-items: center; gap: 7px;
+    font-size: .72rem; color: var(--tm);
+  }
+  .pz-breadcrumb a { color: var(--pz); text-decoration:none; font-weight:500; }
+  .pz-breadcrumb a:hover { text-decoration:underline; }
+  .pz-breadcrumb-sep { opacity:.4; }
+
+  .pz-topbar-right { display:flex; align-items:center; gap:10px; }
+  .pz-lib-badge {
+    display:flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:20px;
+    background:var(--pz-bg); border:1px solid var(--pz-border);
+    font-size:.71rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--pz);
+  }
+  .pz-lib-dot {
+    width:7px;height:7px;border-radius:50%;background:var(--pz);
+    animation:libBlink 2.6s ease-in-out infinite;
+  }
+  @keyframes libBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Page header ── */
+  .pz-header {
+    margin-bottom: 26px;
+    animation: fadeDown .5s .06s ease both;
+  }
+  .pz-eyebrow {
+    font-size:.69rem; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:var(--pz); margin-bottom:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .pz-eyebrow::before { content:''; width:16px; height:2px; background:var(--pz); border-radius:2px; }
+  .pz-htitle {
+    font-family:'Fraunces',serif; font-weight:400; font-size:1.9rem;
+    color:var(--tp); letter-spacing:-.4px; line-height:1.1;
+  }
+  .pz-htitle em { color:var(--pz); font-style:italic; }
+  .pz-hsub { font-size:.8rem; color:var(--ts); margin-top:6px; line-height:1.6; }
+
+  /* ── Stat strip ── */
+  .pz-stats {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .10s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  .pz-stat {
+    border-radius:var(--r-lg); padding:16px 18px;
+    position:relative; overflow:hidden;
+  }
+  .pz-stat::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+    pointer-events:none;
+  }
+  /* Bottom hover bar */
+  .pz-stat::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    transform:scaleX(0); transition:transform .3s;
+  }
+  .pz-stat:hover::after { transform:scaleX(1); }
+  .pz-stat:nth-child(1)::after { background:var(--pz); }
+  .pz-stat:nth-child(2)::after { background:var(--ap); }
+  .pz-stat:nth-child(3)::after { background:var(--ab); }
+  .pz-stat:nth-child(4)::after { background:var(--ag); }
+
+  .pz-stat-label { font-size:.67rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--tm); margin-bottom:8px; }
+  .pz-stat-val   { font-family:'Fraunces',serif; font-size:1.9rem; font-weight:300; line-height:1; margin-bottom:2px; }
+  .pz-stat-sub   { font-size:.7rem; color:var(--ts); }
+  .pz-stat-ico   { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:2rem; opacity:.11; }
+
+  .pz-stat:nth-child(1) { border-color:rgba(58,191,176,0.20);  } .pz-stat:nth-child(1) .pz-stat-val { color:var(--pz); }
+  .pz-stat:nth-child(2) { border-color:rgba(124,111,205,0.18); } .pz-stat:nth-child(2) .pz-stat-val { color:var(--ap); }
+  .pz-stat:nth-child(3) { border-color:rgba(69,135,208,0.18);  } .pz-stat:nth-child(3) .pz-stat-val { color:var(--ab); }
+  .pz-stat:nth-child(4) { border-color:rgba(72,169,122,0.18);  } .pz-stat:nth-child(4) .pz-stat-val { color:var(--ag); }
+
+  /* ── Toolbar ── */
+  .pz-toolbar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 22px;
+    animation: fadeUp .5s .14s ease both;
+    flex-wrap: wrap;
+  }
+
+  .pz-toolbar-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); display:flex; align-items:center; gap:9px;
+  }
+  .pz-count-pill {
+    font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:20px;
+    background:var(--pz-bg); color:var(--pz);
+    border:1px solid var(--pz-border);
+  }
+
+  .pz-spacer { flex:1; }
+
+  .pz-search-wrap { position:relative; }
+  .pz-search-ico  { position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--tm);pointer-events:none; }
+  .pz-search {
+    background:rgba(255,255,255,0.52); border:1px solid rgba(58,191,176,0.18);
+    border-radius:10px; padding:9px 14px 9px 33px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; color:var(--tp);
+    outline:none; transition:all .2s; width:200px;
+  }
+  .pz-search::placeholder { color:var(--tm); }
+  .pz-search:focus { border-color:rgba(58,191,176,0.44); background:rgba(255,255,255,0.80); box-shadow:0 0 0 3px rgba(58,191,176,0.09); }
+
+  .pz-sort-select {
+    font-family:'DM Sans',sans-serif; font-size:.82rem; font-weight:500;
+    background:rgba(255,255,255,0.52); border:1px solid rgba(58,191,176,0.18);
+    color:var(--tp); border-radius:10px; padding:9px 12px;
+    cursor:pointer; transition:all .2s; outline:none;
+  }
+  .pz-sort-select:focus { border-color:rgba(58,191,176,0.44); }
+
+  /* Add puzzle button */
+  .pz-add-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:'DM Sans',sans-serif; font-size:.82rem; font-weight:700;
+    padding:9px 18px; border-radius:10px;
+    background:var(--pz); color:#fff;
+    border:none; cursor:pointer; text-decoration:none;
+    transition:all .2s; letter-spacing:.02em;
+    box-shadow:0 4px 16px rgba(58,191,176,0.25);
+  }
+  .pz-add-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(58,191,176,0.38); background:var(--pz-dim); }
+
+  /* View toggle */
+  .pz-view-toggle { display:flex; gap:4px; }
+  .pz-view-btn {
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid rgba(58,191,176,0.18);
+    background:rgba(255,255,255,0.45); color:var(--tm);
+    cursor:pointer; transition:all .18s;
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;
+  }
+  .pz-view-btn:hover { background:rgba(255,255,255,0.80); color:var(--tp); }
+  .pz-view-btn.active { background:rgba(58,191,176,0.12);color:var(--pz);border-color:rgba(58,191,176,0.32); }
+
+  /* ── PUZZLE CARD GRID ── */
+  .pz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
+    animation: fadeUp .5s .18s ease both;
+  }
+
+  .pz-card {
+    border-radius:var(--r-xl);
+    background:rgba(255,255,255,0.48);
+    border:1px solid rgba(255,255,255,0.74);
+    overflow:hidden;
+    transition:transform .28s cubic-bezier(.34,1.3,.64,1), box-shadow .28s, border-color .2s;
+    animation:cardIn .45s ease both;
+    box-shadow:0 4px 18px rgba(58,191,176,0.07);
+    cursor:pointer;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .pz-card:hover {
+    transform:translateY(-5px) scale(1.01);
+    box-shadow:0 14px 40px rgba(58,191,176,0.18), 0 0 0 1.5px rgba(58,191,176,0.28);
+    border-color:rgba(58,191,176,0.35);
+  }
+
+  /* Image box */
+  .pz-img-box {
+    position:relative; aspect-ratio:4/3; overflow:hidden;
+    background:rgba(240,248,248,0.60);
+  }
+  .pz-img-box img {
+    width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .4s ease;
+  }
+  .pz-card:hover .pz-img-box img { transform:scale(1.05); }
+
+  /* Fragment overlay on hover */
+  .pz-fragments {
+    position:absolute;inset:0;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    gap:2px;opacity:0;
+    transition:opacity .3s;pointer-events:none;
+  }
+  .pz-card:hover .pz-fragments { opacity:1; }
+  .pz-fragment { background:transparent; border:1px solid rgba(58,191,176,0.45); transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .pz-card:hover .pz-fragment:nth-child(1){ transform:translate(-2px,-2px); }
+  .pz-card:hover .pz-fragment:nth-child(2){ transform:translateY(-2px); }
+  .pz-card:hover .pz-fragment:nth-child(3){ transform:translate(2px,-2px); }
+  .pz-card:hover .pz-fragment:nth-child(4){ transform:translateX(-2px); }
+  .pz-card:hover .pz-fragment:nth-child(5){ transform:scale(.94); border-color:var(--pz); }
+  .pz-card:hover .pz-fragment:nth-child(6){ transform:translateX(2px); }
+  .pz-card:hover .pz-fragment:nth-child(7){ transform:translate(-2px,2px); }
+  .pz-card:hover .pz-fragment:nth-child(8){ transform:translateY(2px); }
+  .pz-card:hover .pz-fragment:nth-child(9){ transform:translate(2px,2px); }
+
+  /* Number badge */
+  .pz-num-badge {
+    position:absolute;top:10px;right:10px;
+    font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;
+    background:rgba(255,255,255,0.72);border:1px solid rgba(255,255,255,0.85);
+    color:var(--ts);letter-spacing:.04em;
+    backdrop-filter:blur(8px);
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  /* Placeholder */
+  .pz-img-placeholder {
+    width:100%;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(135deg,rgba(240,248,248,0.8),rgba(224,242,240,0.6));
+  }
+  .pz-img-placeholder span { font-size:.72rem;color:var(--tm); }
+
+  /* Card body */
+  .pz-card-body { padding:16px 18px 12px; }
+  .pz-card-title {
+    font-family:'Fraunces',serif; font-size:1rem; font-weight:400;
+    color:var(--tp); line-height:1.35; margin-bottom:6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pz-card-meta {
+    display:flex;align-items:center;gap:6px;
+    font-size:.72rem;color:var(--tm);
+  }
+
+  /* Card footer */
+  .pz-card-foot {
+    padding:12px 18px;
+    border-top:1px solid rgba(58,191,176,0.09);
+    display:flex;gap:7px;align-items:center;
+    background:rgba(255,255,255,0.25);
+  }
+  .pz-card-idx { font-size:.68rem;color:var(--tm);font-weight:600;letter-spacing:.04em;margin-right:auto; }
+
+  /* Action buttons */
+  .pz-btn {
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:'DM Sans',sans-serif; font-size:.72rem; font-weight:600;
+    padding:6px 12px;border-radius:8px;cursor:pointer;
+    transition:all .18s;text-decoration:none;letter-spacing:.01em;border:1px solid;
+  }
+  .pz-edit { background:rgba(58,191,176,0.09); color:var(--pz); border-color:rgba(58,191,176,0.22); }
+  .pz-edit:hover { background:var(--pz); color:#fff; border-color:var(--pz); box-shadow:0 4px 14px rgba(58,191,176,0.28); }
+  .pz-del  { background:rgba(224,92,120,0.08); color:var(--ar); border-color:rgba(224,92,120,0.20); }
+  .pz-del:hover  { background:var(--ar); color:#fff; border-color:var(--ar); box-shadow:0 4px 14px rgba(224,92,120,0.28); }
+
+  /* ── TABLE VIEW ── */
+  .pz-table-wrap {
+    display:none;
+    border-radius:var(--r-xl); overflow:hidden;
+    animation: fadeUp .5s .18s ease both;
+  }
+  table.pz-table { width:100%;border-collapse:collapse; }
+  table.pz-table thead tr { border-bottom:1px solid rgba(58,191,176,0.12); }
+  table.pz-table thead th {
+    padding:12px 16px;
+    font-size:.67rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+    color:var(--tm);white-space:nowrap;
+  }
+  table.pz-table tbody tr {
+    border-bottom:1px solid rgba(58,191,176,0.07);
+    transition:background .18s;
+    animation:rowIn .4s ease both;
+  }
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+  table.pz-table tbody tr:hover { background:rgba(58,191,176,0.04); }
+  table.pz-table tbody tr:last-child { border-bottom:none; }
+  table.pz-table td { padding:14px 16px;font-size:.84rem;color:var(--ts);vertical-align:middle; }
+  table.pz-table td:first-child { color:var(--tm);font-size:.72rem;font-weight:600; }
+
+  .pz-tbl-thumb {
+    width:72px;height:54px;border-radius:8px;object-fit:cover;
+    border:1.5px solid rgba(255,255,255,0.80);
+    box-shadow:0 2px 8px rgba(58,191,176,0.12);
+    display:block;cursor:pointer;transition:transform .18s;
+  }
+  .pz-tbl-thumb:hover { transform:scale(1.05); }
+  .pz-tbl-thumb-ph {
+    width:72px;height:54px;border-radius:8px;
+    background:rgba(240,248,248,0.80);border:1.5px solid rgba(255,255,255,0.80);
+    display:flex;align-items:center;justify-content:center;color:var(--tm);font-size:1.2rem;
+  }
+  .pz-tbl-title { font-weight:600;color:var(--tp);font-size:.88rem; }
+  .pz-tbl-actions { display:flex;gap:7px; }
+
+  /* ── Empty state ── */
+  .pz-empty {
+    grid-column:1/-1;text-align:center;
+    padding:70px 32px;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .pz-empty-ico { font-size:3rem;opacity:.2; }
+  .pz-empty-txt { font-size:.85rem;color:var(--tm); }
+
+  /* ── Lightbox ── */
+  .pz-lightbox {
+    display:none;position:fixed;inset:0;
+    background:rgba(20,20,40,0.82);backdrop-filter:blur(16px);
+    z-index:200;align-items:center;justify-content:center;
+  }
+  .pz-lightbox.open { display:flex;animation:fadeOv .22s ease; }
+  @keyframes fadeOv{from{opacity:0}to{opacity:1}}
+  .pz-lightbox-inner {
+    position:relative;max-width:90vw;max-height:90vh;
+    animation:lbIn .28s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes lbIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+  .pz-lightbox-img {
+    max-width:90vw;max-height:78vh;border-radius:var(--r-xl);display:block;
+    box-shadow:0 24px 80px rgba(0,0,0,0.55);
+    border:2px solid rgba(255,255,255,0.18);
+  }
+  .pz-lightbox-title {
+    text-align:center;margin-top:16px;
+    font-family:'Fraunces',serif;font-size:1.15rem;font-weight:400;color:rgba(255,255,255,0.88);
+  }
+  .pz-lb-close {
+    position:absolute;top:-14px;right:-14px;
+    width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.30);
+    color:#fff;font-size:1rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .18s;backdrop-filter:blur(8px);
+  }
+  .pz-lb-close:hover { background:var(--ar);border-color:var(--ar); }
+
+  /* ── Delete modal ── */
+  .pz-modal-overlay {
+    display:none;position:fixed;inset:0;
+    background:rgba(20,20,40,0.45);backdrop-filter:blur(10px);
+    z-index:300;align-items:center;justify-content:center;
+  }
+  .pz-modal-overlay.open { display:flex;animation:fadeOv .22s ease; }
+  .pz-modal {
+    border-radius:var(--r-xl);padding:36px;
+    max-width:420px;width:calc(100% - 40px);
+    text-align:center;
+    animation:modIn .3s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes modIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .pz-modal-ico {
+    width:64px;height:64px;border-radius:18px;
+    background:rgba(224,92,120,0.10);border:1px solid rgba(224,92,120,0.22);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 18px;font-size:1.8rem;
+  }
+  .pz-modal-title {
+    font-family:'Fraunces',serif;font-weight:400;font-size:1.3rem;
+    color:var(--tp);margin-bottom:8px;
+  }
+  .pz-modal-msg { font-size:.82rem;color:var(--ts);line-height:1.65;margin-bottom:26px; }
+  .pz-modal-btns { display:flex;gap:10px;justify-content:center; }
+  .pz-modal-cancel {
+    font-family:'DM Sans',sans-serif;padding:10px 22px;border-radius:10px;
+    border:1px solid rgba(58,191,176,0.22);background:transparent;
+    color:var(--ts);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .15s;
+  }
+  .pz-modal-cancel:hover { border-color:var(--tm);color:var(--tp); }
+  .pz-modal-confirm {
+    font-family:'DM Sans',sans-serif;padding:10px 26px;border-radius:10px;
+    border:none;background:var(--ar);color:#fff;
+    font-size:.84rem;font-weight:700;cursor:pointer;transition:all .15s;
+  }
+  .pz-modal-confirm:hover { background:#c8324e;box-shadow:0 4px 16px rgba(224,92,120,0.35); }
+
+  /* ── Toast ── */
+  .pz-toast {
+    position:fixed;bottom:32px;right:32px;
+    background:rgba(255,255,255,0.88);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(58,191,176,0.22);
+    border-radius:14px;padding:12px 18px;font-size:.82rem;font-weight:500;
+    color:var(--tp);display:flex;align-items:center;gap:10px;
+    z-index:400;transform:translateY(80px);opacity:0;
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 8px 32px rgba(0,0,0,0.12);
+  }
+  .pz-toast.show { transform:translateY(0);opacity:1; }
+  .pz-toast-ico { font-size:1rem; }
+
+  @media(max-width:900px){
+    .pz-page{padding:24px 14px 60px;}
+    .pz-stats{grid-template-columns:repeat(2,1fr);}
+    .pz-toolbar{gap:10px;}
+    .pz-search{width:150px;}
+    .pz-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
+  }
+  @media(max-width:560px){
+    .pz-stats{grid-template-columns:1fr 1fr;}
+    .pz-grid{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="pz-wrap">
+  <div class="pz-mesh"></div>
+  <div class="pz-dots"></div>
+  <div class="pz-orb pz-orb-1"></div>
+  <div class="pz-orb pz-orb-2"></div>
+  <div class="pz-orb pz-orb-3"></div>
+
+  <div class="pz-page">
+
+    <!-- Topbar -->
+    <div class="pz-topbar">
+      <div class="pz-breadcrumb">
+        <a href="/myapp/adminhome_get/">Home</a>
+        <span class="pz-breadcrumb-sep">›</span>
+        <span>Content</span>
+        <span class="pz-breadcrumb-sep">›</span>
+        <span>Puzzles</span>
+      </div>
+      <div class="pz-topbar-right">
+        <span class="pz-lib-badge"><span class="pz-lib-dot"></span>Cognitive Library</span>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="pz-header">
+      <div class="pz-eyebrow">Mind Wellness · Puzzle Content</div>
+      <h1 class="pz-htitle">Cognitive <em>Puzzles</em></h1>
+      <p class="pz-hsub">Manage the cognitive puzzle library used in Healify's mind wellness programs.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="pz-stats">
+      <div class="pz-stat glass">
+        <div class="pz-stat-label">Total Puzzles</div>
+        <div class="pz-stat-val" id="sTotal">—</div>
+        <div class="pz-stat-sub">In the library</div>
+        <span class="pz-stat-ico">🧩</span>
+      </div>
+      <div class="pz-stat glass">
+        <div class="pz-stat-label">Showing Now</div>
+        <div class="pz-stat-val" id="sShown">—</div>
+        <div class="pz-stat-sub">Current filter</div>
+        <span class="pz-stat-ico">👁</span>
+      </div>
+      <div class="pz-stat glass">
+        <div class="pz-stat-label">Gallery Pages</div>
+        <div class="pz-stat-val" id="sPages">—</div>
+        <div class="pz-stat-sub">At 12 per page</div>
+        <span class="pz-stat-ico">📄</span>
+      </div>
+      <div class="pz-stat glass">
+        <div class="pz-stat-label">With Images</div>
+        <div class="pz-stat-val" id="sImg">—</div>
+        <div class="pz-stat-sub">Visual puzzles</div>
+        <span class="pz-stat-ico">🖼️</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="pz-toolbar">
+      <div class="pz-toolbar-title">
+        Puzzle Library
+        <span class="pz-count-pill" id="countPill">{{ data|length }}</span>
+      </div>
+      <div class="pz-spacer"></div>
+      <div class="pz-search-wrap">
+        <span class="pz-search-ico">🔍</span>
+        <input class="pz-search" id="searchInput" type="text" placeholder="Search puzzles…">
+      </div>
+      <select class="pz-sort-select" id="sortSelect" onchange="sortPuzzles()">
+        <option value="default">Default Order</option>
+        <option value="az">Title A → Z</option>
+        <option value="za">Title Z → A</option>
+      </select>
+      <a href="/myapp/addpuzzle_get" class="pz-add-btn">＋ New Puzzle</a>
+      <div class="pz-view-toggle">
+        <button class="pz-view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+        <button class="pz-view-btn" id="tableViewBtn" onclick="setView('table')" title="Table view">☰</button>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="pz-grid" id="gridView">
+      {% for i in data %}
+      <div class="pz-card"
+           data-title="{{ i.title|lower }}"
+           data-id="{{ i.id }}"
+           data-orig="{{ forloop.counter0 }}"
+           data-hasimg="{% if i.file %}1{% else %}0{% endif %}"
+           style="animation-delay:{{ forloop.counter0 }}4ms">
+
+        <!-- Image box -->
+        <div class="pz-img-box" onclick="openLightbox('{{ i.file }}','{{ i.title }}')">
+          {% if i.file %}
+            <img src="{{ i.file }}" alt="{{ i.title }}" loading="lazy"
+              onerror="this.parentElement.innerHTML='<div class=\'pz-img-placeholder\'><span style=\'font-size:2.2rem;opacity:.3\'>🧩</span><span>No Image</span></div><div class=\'pz-num-badge\'>#{{ forloop.counter }}</div>'">
+          {% else %}
+            <div class="pz-img-placeholder">
+              <span style="font-size:2.2rem;opacity:.28">🧩</span>
+              <span>No Image</span>
+            </div>
+          {% endif %}
+          <!-- Fragment overlay -->
+          <div class="pz-fragments">
+            <div class="pz-fragment"></div><div class="pz-fragment"></div><div class="pz-fragment"></div>
+            <div class="pz-fragment"></div><div class="pz-fragment"></div><div class="pz-fragment"></div>
+            <div class="pz-fragment"></div><div class="pz-fragment"></div><div class="pz-fragment"></div>
+          </div>
+          <div class="pz-num-badge">#{{ forloop.counter }}</div>
+        </div>
+
+        <!-- Body -->
+        <div class="pz-card-body">
+          <div class="pz-card-title" title="{{ i.title }}">{{ i.title }}</div>
+          <div class="pz-card-meta">🧩 Cognitive Puzzle</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pz-card-foot">
+          <span class="pz-card-idx">PZ-{{ i.id|default:forloop.counter }}</span>
+          <a href="/myapp/editpuzzle_get/{{ i.id }}" class="pz-btn pz-edit">✏ Edit</a>
+          <button class="pz-btn pz-del" onclick="confirmDelete('/myapp/deletepuzzle/{{ i.id }}','{{ i.title }}')">🗑 Delete</button>
+        </div>
+      </div>
+      {% empty %}
+      <div class="pz-empty">
+        <span class="pz-empty-ico">🧩</span>
+        <span class="pz-empty-txt">No puzzles in the library yet. Add your first one!</span>
+      </div>
+      {% endfor %}
+
+      <div class="pz-empty" id="emptyGrid" style="display:none">
+        <span class="pz-empty-ico">🔍</span>
+        <span class="pz-empty-txt">No puzzles match your search.</span>
+      </div>
+    </div>
+
+    <!-- TABLE VIEW -->
+    <div class="pz-table-wrap glass" id="tableView">
+      <table class="pz-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Preview</th>
+            <th>Title</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr data-title="{{ i.title|lower }}" data-orig="{{ forloop.counter0 }}" style="animation-delay:{{ forloop.counter0 }}0ms">
+            <td>{{ forloop.counter }}</td>
+            <td>
+              {% if i.file %}
+                <img src="{{ i.file }}" class="pz-tbl-thumb" alt="{{ i.title }}"
+                     onclick="openLightbox('{{ i.file }}','{{ i.title }}')"
+                     onerror="this.outerHTML='<div class=\'pz-tbl-thumb-ph\'>🧩</div>'">
+              {% else %}
+                <div class="pz-tbl-thumb-ph">🧩</div>
+              {% endif %}
+            </td>
+            <td class="pz-tbl-title">{{ i.title }}</td>
+            <td>
+              <div class="pz-tbl-actions">
+                <a href="/myapp/editpuzzle_get/{{ i.id }}" class="pz-btn pz-edit">✏ Edit</a>
+                <button class="pz-btn pz-del" onclick="confirmDelete('/myapp/deletepuzzle/{{ i.id }}','{{ i.title }}')">🗑 Delete</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Lightbox ── -->
+<div class="pz-lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="pz-lightbox-inner">
+    <button class="pz-lb-close" onclick="closeLightbox()">✕</button>
+    <img src="" id="lbImg" class="pz-lightbox-img" alt="">
+    <div class="pz-lightbox-title" id="lbTitle"></div>
+  </div>
+</div>
+
+<!-- ── Delete modal ── -->
+<div class="pz-modal-overlay glass" id="delModal" onclick="if(event.target===this)closeModal()">
+  <div class="pz-modal glass">
+    <div class="pz-modal-ico">🗑</div>
+    <div class="pz-modal-title">Delete Puzzle</div>
+    <div class="pz-modal-msg" id="delMsg">This puzzle will be permanently deleted and cannot be recovered.</div>
+    <div class="pz-modal-btns">
+      <button class="pz-modal-cancel" onclick="closeModal()">Keep It</button>
+      <button class="pz-modal-confirm" id="delBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="pz-toast" id="toast">
+  <span class="pz-toast-ico">✅</span>
+  <span id="toastMsg">Done</span>
+</div>
+
+<script>
+  const allCards = Array.from(document.querySelectorAll('.pz-card[data-id]'));
+  const allRows  = Array.from(document.querySelectorAll('#tableView tbody tr[data-title]'));
+
+  // ── Stats ──
+  function calcStats() {
+    const total = allCards.length;
+    const withImg = allCards.filter(c => c.dataset.hasimg === '1').length;
+    document.getElementById('sTotal').textContent = total;
+    document.getElementById('sShown').textContent = total;
+    document.getElementById('sPages').textContent = Math.max(1, Math.ceil(total / 12));
+    document.getElementById('sImg').textContent   = withImg;
+    document.getElementById('countPill').textContent = total;
+  }
+  calcStats();
+
+  // ── View toggle ──
+  function setView(v) {
+    document.getElementById('gridView').style.display  = v === 'grid' ? 'grid' : 'none';
+    document.getElementById('tableView').style.display = v === 'table' ? '' : 'none';
+    document.getElementById('gridViewBtn').classList.toggle('active', v === 'grid');
+    document.getElementById('tableViewBtn').classList.toggle('active', v === 'table');
+  }
+
+  // ── Search ──
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    let vis = 0;
+    allCards.forEach(c => {
+      const ok = !q || c.dataset.title.includes(q);
+      c.style.display = ok ? '' : 'none';
+      if (ok) vis++;
+    });
+    allRows.forEach(r => {
+      r.style.display = !q || r.dataset.title.includes(q) ? '' : 'none';
+    });
+    document.getElementById('emptyGrid').style.display = vis === 0 ? 'flex' : 'none';
+    document.getElementById('sShown').textContent = vis;
+    document.getElementById('countPill').textContent = vis;
+  });
+
+  // ── Sort ──
+  function sortPuzzles() {
+    const v = document.getElementById('sortSelect').value;
+    const grid = document.getElementById('gridView');
+    const sorted = [...allCards].sort((a, b) => {
+      if (v === 'az') return a.dataset.title.localeCompare(b.dataset.title);
+      if (v === 'za') return b.dataset.title.localeCompare(a.dataset.title);
+      return parseInt(a.dataset.orig) - parseInt(b.dataset.orig);
+    });
+    sorted.forEach(c => grid.appendChild(c));
+  }
+
+  // ── Lightbox ──
+  function openLightbox(src, title) {
+    if (!src) return;
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lbTitle').textContent = title;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── Delete modal ──
+  let pendingUrl = '';
+  function confirmDelete(url, name) {
+    pendingUrl = url;
+    document.getElementById('delMsg').textContent = `"${name}" will be permanently deleted and cannot be recovered. Are you sure?`;
+    document.getElementById('delModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('delModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('delBtn').addEventListener('click', () => {
+    closeModal();
+    document.getElementById('toastMsg').textContent = 'Puzzle deleted successfully';
+    document.getElementById('toast').classList.add('show');
+    setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+    setTimeout(() => window.location.href = pendingUrl, 900);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeLightbox(); closeModal(); }
+  });
+</script>
+
+{% endblock %}

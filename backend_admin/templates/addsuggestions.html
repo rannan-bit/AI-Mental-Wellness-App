@@ -1,0 +1,909 @@
+{% extends 'adminhome.html' %}
+{% block body %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,ital,wght@9..144,0,300;9..144,0,400;9..144,0,500;9..144,1,300&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --lav:   #E6E6FA;
+    --blue:  #D6EAF8;
+    --mint:  #D5F5E3;
+    --rose:  #FCE4EC;
+    --amber: #FEF3CD;
+    --surface: #F4F3FF;
+
+    --ap: #7C6FCD;
+    --ab: #4587D0;
+    --ag: #48A97A;
+    --ar: #E8839A;
+    --aa: #C8922A;
+    --movie-c: #5B7FD4;
+    --song-c:  #C056A0;
+
+    --tp: #24243A;
+    --ts: #5C5C80;
+    --tm: #9494B8;
+
+    --r-xl: 28px;
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+
+    --shadow-glass: 0 8px 40px rgba(100,90,200,0.11), 0 1px 0 rgba(255,255,255,0.82) inset;
+  }
+
+  .mc-wrap {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated mesh ── */
+  .mc-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at 8%  8%,  rgba(179,168,240,0.52) 0%, transparent 68%),
+      radial-gradient(ellipse 48% 44% at 90% 12%,  rgba(155,196,230,0.42) 0%, transparent 62%),
+      radial-gradient(ellipse 52% 48% at 18% 82%,  rgba(145,210,180,0.38) 0%, transparent 62%),
+      radial-gradient(ellipse 42% 38% at 78% 78%,  rgba(232,160,196,0.35) 0%, transparent 58%),
+      radial-gradient(ellipse 38% 34% at 50% 50%,  rgba(200,195,248,0.22) 0%, transparent 52%),
+      radial-gradient(ellipse 30% 26% at 62% 28%,  rgba(255,220,160,0.18) 0%, transparent 50%);
+    animation: meshBreath 20s ease-in-out infinite alternate;
+  }
+  @keyframes meshBreath {
+    0%   { opacity:.85; transform:scale(1); }
+    100% { opacity:1;   transform:scale(1.02); }
+  }
+
+  .mc-dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(124,111,205,0.10) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  /* Orbs */
+  .mc-orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(70px); mix-blend-mode: multiply; }
+  .mc-orb-1 { width:400px;height:400px; background:rgba(179,168,236,0.48); top:-90px;  left:-70px;  animation:of1 13s ease-in-out infinite; }
+  .mc-orb-2 { width:320px;height:320px; background:rgba(192,140,220,0.38); top:42%;   right:-80px; animation:of2 16s ease-in-out infinite; }
+  .mc-orb-3 { width:260px;height:260px; background:rgba(145,210,180,0.38); bottom:-50px; left:38%; animation:of3 11s ease-in-out infinite; }
+  .mc-orb-4 { width:180px;height:180px; background:rgba(255,200,140,0.28); top:18%;   left:52%;    animation:of2 14s ease-in-out infinite reverse; }
+  @keyframes of1 { 0%,100%{transform:translate(0,0)}   50%{transform:translate(22px, 28px)} }
+  @keyframes of2 { 0%,100%{transform:translate(0,0)}   50%{transform:translate(-16px,20px)} }
+  @keyframes of3 { 0%,100%{transform:translate(0,0)}   50%{transform:translate(12px,-18px)} }
+
+  /* ── Page ── */
+  .mc-page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 20px 72px;
+  }
+
+  .mc-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    width: 100%; max-width: 980px;
+    align-items: start;
+  }
+
+  /* ── Glass base ── */
+  .glass {
+    background: rgba(255,255,255,0.50);
+    backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255,255,255,0.74);
+    box-shadow: var(--shadow-glass);
+  }
+
+  /* ── Main card ── */
+  .mc-card {
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    animation: cardIn .58s cubic-bezier(.22,.68,0,1.18) both;
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(22px) scale(.97); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  /* ── Iridescent bar ── */
+  .mc-bar {
+    height: 5px;
+    background: linear-gradient(90deg,
+      #C056A0 0%, #8B7FD4 16%, #5B7FD4 32%,
+      #4ABFD4 48%, #48A97A 62%, #D4A040 76%, #E8839A 90%, #C056A0 100%);
+    background-size: 200% 100%;
+    animation: barRoll 7s linear infinite;
+  }
+  @keyframes barRoll { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+
+  /* ── Header ── */
+  .mc-header {
+    padding: 30px 38px 26px;
+    border-bottom: 1px solid rgba(124,111,205,0.09);
+    position: relative; overflow: hidden;
+  }
+  .mc-header::after {
+    content: '✨'; position: absolute; right: 30px; top: 50%; transform: translateY(-50%);
+    font-size: 5rem; opacity: .05; pointer-events: none;
+  }
+  .mc-hrow { display: flex; align-items: center; gap: 16px; }
+  .mc-hicon {
+    width: 54px; height: 54px; border-radius: var(--r-md); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.55rem;
+    border: 1px solid rgba(255,255,255,0.65);
+    box-shadow: 0 4px 16px rgba(124,111,205,0.18);
+    transition: background .4s, box-shadow .3s;
+  }
+  .mc-hicon.type-movie { background: linear-gradient(135deg,rgba(91,127,212,0.2),rgba(69,135,208,0.1)); }
+  .mc-hicon.type-song  { background: linear-gradient(135deg,rgba(192,86,160,0.2),rgba(232,131,154,0.1)); }
+  .mc-htitle {
+    font-family: 'Fraunces', serif; font-weight: 400; font-size: 1.48rem;
+    color: var(--tp); letter-spacing: -0.4px;
+  }
+  .mc-hsub { font-size: 0.79rem; color: var(--tm); margin-top: 3px; }
+  .mc-crumb {
+    display: flex; align-items: center; gap: 6px; margin-top: 13px;
+    font-size: 0.73rem; color: var(--tm);
+  }
+  .mc-crumb a { color: var(--ap); text-decoration: none; font-weight: 500; }
+  .mc-crumb a:hover { text-decoration: underline; }
+  .mc-crumb-sep { font-size: .6rem; opacity: .5; }
+
+  /* ── Body ── */
+  .mc-body { padding: 34px 38px 40px; }
+
+  /* ── Section heading ── */
+  .mc-section {
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 1.1px;
+    text-transform: uppercase; color: var(--tm);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .mc-section::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(124,111,205,0.15), transparent);
+  }
+
+  /* ── Field ── */
+  .mc-field { margin-bottom: 22px; }
+  .mc-label-row {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+  }
+  .mc-label { font-size: 0.84rem; font-weight: 600; color: var(--ts); }
+  .mc-badge {
+    font-size: 0.66rem; font-weight: 700; letter-spacing: .55px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 20px;
+    background: rgba(124,111,205,0.1); color: var(--ap);
+    border: 1px solid rgba(124,111,205,0.16);
+  }
+  .mc-badge.blue   { background: rgba(69,135,208,0.1);  color:var(--ab); border-color:rgba(69,135,208,0.16); }
+  .mc-badge.green  { background: rgba(72,169,122,0.1);  color:var(--ag); border-color:rgba(72,169,122,0.16); }
+  .mc-badge.rose   { background: rgba(232,131,154,0.12);color:var(--ar); border-color:rgba(232,131,154,0.2); }
+  .mc-badge.song   { background: rgba(192,86,160,0.1);  color:var(--song-c); border-color:rgba(192,86,160,0.18); }
+  .mc-badge.movie  { background: rgba(91,127,212,0.1);  color:var(--movie-c); border-color:rgba(91,127,212,0.18); }
+
+  /* input / select base */
+  .mc-input-wrap { position: relative; }
+  .mc-iico {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: .88rem; pointer-events: none; color: var(--tm); transition: color .2s;
+  }
+  .mc-input-wrap:focus-within .mc-iico { color: var(--ap); }
+
+  .mc-input, .mc-select {
+    width: 100%; padding: 12px 16px 12px 42px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.89rem; color: var(--tp);
+    background: rgba(255,255,255,0.52);
+    border: 1.5px solid rgba(124,111,205,0.17);
+    border-radius: var(--r-md); outline: none; transition: all .22s;
+    backdrop-filter: blur(8px);
+    -webkit-appearance: none; appearance: none;
+  }
+  .mc-input::placeholder { color: var(--tm); font-weight: 300; }
+  .mc-input:hover, .mc-select:hover { border-color: rgba(124,111,205,0.32); background: rgba(255,255,255,0.68); }
+  .mc-input:focus, .mc-select:focus {
+    border-color: var(--ap); background: rgba(255,255,255,0.88);
+    box-shadow: 0 0 0 4px rgba(124,111,205,0.11), 0 2px 12px rgba(124,111,205,0.09);
+  }
+
+  /* Chevron for select */
+  .mc-select-wrap { position: relative; }
+  .mc-select-wrap .mc-iico-r {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: .7rem; pointer-events: none; color: var(--tm);
+  }
+
+  .mc-hint {
+    font-size: 0.71rem; color: var(--tm);
+    margin-top: 6px; padding-left: 2px;
+    display: flex; align-items: center; gap: 5px; transition: color .2s;
+  }
+  .mc-hint::before { content: '↳'; }
+
+  /* ── Suggestion type toggle ── */
+  .mc-type-toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mc-type-card {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 18px 12px 15px;
+    border-radius: var(--r-lg);
+    border: 2px solid rgba(124,111,205,0.15);
+    background: rgba(255,255,255,0.42);
+    cursor: pointer; transition: all .22s; position: relative; overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .mc-type-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    border-radius: inherit; transition: opacity .22s;
+  }
+  .mc-type-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.08); }
+  .mc-type-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+
+  .mc-type-card.t-movie::before  { background: linear-gradient(135deg,rgba(91,127,212,0.1),rgba(69,135,208,0.06)); }
+  .mc-type-card.t-song::before   { background: linear-gradient(135deg,rgba(192,86,160,0.1),rgba(232,131,154,0.06)); }
+  .mc-type-card:hover::before    { opacity: 1; }
+
+  .mc-type-card.sel-movie {
+    border-color: var(--movie-c);
+    background: rgba(91,127,212,0.09);
+    box-shadow: 0 4px 18px rgba(91,127,212,0.18);
+  }
+  .mc-type-card.sel-movie::before { opacity: 1; }
+  .mc-type-card.sel-song {
+    border-color: var(--song-c);
+    background: rgba(192,86,160,0.09);
+    box-shadow: 0 4px 18px rgba(192,86,160,0.18);
+  }
+  .mc-type-card.sel-song::before { opacity: 1; }
+
+  .mc-type-emoji { font-size: 2rem; line-height: 1; transition: transform .22s; }
+  .mc-type-card:hover .mc-type-emoji,
+  .mc-type-card[class*="sel-"] .mc-type-emoji { transform: scale(1.15) rotate(-4deg); }
+
+  .mc-type-name { font-size: 0.85rem; font-weight: 700; color: var(--tp); }
+  .mc-type-desc { font-size: 0.71rem; color: var(--tm); text-align: center; line-height: 1.35; }
+  .mc-type-check {
+    position: absolute; top: 8px; right: 9px;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 800; color: white;
+  }
+  .mc-type-card.sel-movie .mc-type-check { display: flex; background: var(--movie-c); }
+  .mc-type-card.sel-song  .mc-type-check { display: flex; background: var(--song-c);  }
+
+  /* ── Emotion cards ── */
+  .mc-emotions {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 8px;
+  }
+  .mc-emo {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 12px 6px 10px;
+    border-radius: var(--r-md);
+    border: 1.5px solid rgba(124,111,205,0.13);
+    background: rgba(255,255,255,0.42);
+    cursor: pointer; transition: all .2s; position: relative;
+    backdrop-filter: blur(8px);
+  }
+  .mc-emo input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .mc-emo:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
+  .mc-emo-emoji { font-size: 1.45rem; line-height: 1; transition: transform .2s; }
+  .mc-emo-name  { font-size: 0.68rem; font-weight: 600; color: var(--ts); text-align: center; line-height: 1.2; }
+  .mc-emo-check {
+    position: absolute; top: 5px; right: 6px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--ag); color: white;
+    font-size: .52rem; font-weight: 800;
+    display: none; align-items: center; justify-content: center;
+  }
+  /* emotion selected states */
+  .mc-emo.sel-sadness { border-color:#7BA7D4; background:rgba(107,167,212,0.1); box-shadow:0 4px 14px rgba(74,135,208,0.15); }
+  .mc-emo.sel-sadness .mc-emo-name { color:var(--ab); }
+  .mc-emo.sel-happy   { border-color:#D4A848; background:rgba(212,168,72,0.1); box-shadow:0 4px 14px rgba(212,168,72,0.18); }
+  .mc-emo.sel-happy   .mc-emo-name { color:#B8840A; }
+  .mc-emo.sel-anxiety { border-color:#D48B50; background:rgba(212,139,80,0.1); box-shadow:0 4px 14px rgba(212,139,80,0.15); }
+  .mc-emo.sel-anxiety .mc-emo-name { color:#A86030; }
+  .mc-emo.sel-angry   { border-color:var(--ar); background:rgba(232,131,154,0.1); box-shadow:0 4px 14px rgba(232,131,154,0.18); }
+  .mc-emo.sel-angry   .mc-emo-name { color:var(--ar); }
+  .mc-emo.sel-neutral { border-color:var(--ag); background:rgba(72,169,122,0.09); box-shadow:0 4px 14px rgba(72,169,122,0.15); }
+  .mc-emo.sel-neutral .mc-emo-name { color:var(--ag); }
+  .mc-emo[class*="sel-"] .mc-emo-emoji { transform: scale(1.18); }
+  .mc-emo[class*="sel-"] .mc-emo-check { display: flex; }
+
+  /* ── Link input with copy-paste pill ── */
+  .mc-link-row { display: flex; gap: 8px; }
+  .mc-link-row .mc-input-wrap { flex: 1; }
+  .mc-link-preview {
+    display: none; align-items: center; gap: 9px;
+    margin-top: 8px; padding: 9px 14px;
+    border-radius: var(--r-sm);
+    background: rgba(72,169,122,0.1); border: 1px solid rgba(72,169,122,0.2);
+  }
+  .mc-link-preview.show { display: flex; }
+  .mc-link-preview-ico { font-size: .9rem; }
+  .mc-link-preview-url { font-size: 0.75rem; color: var(--ag); font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mc-link-open {
+    font-size: 0.72rem; font-weight: 600; color: var(--ab); cursor: pointer;
+    padding: 3px 9px; border-radius: 7px;
+    background: rgba(69,135,208,0.1); border: none; font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0; transition: background .18s; text-decoration: none;
+  }
+  .mc-link-open:hover { background: rgba(69,135,208,0.2); }
+
+  /* ── Divider ── */
+  .mc-div {
+    height: 1px; margin: 26px 0;
+    background: linear-gradient(90deg,transparent,rgba(124,111,205,0.14),transparent);
+  }
+
+  /* ── Submit row ── */
+  .mc-actions { display: flex; gap: 12px; }
+
+  .mc-btn-submit {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 14px 34px; border-radius: var(--r-md); border: none; cursor: pointer;
+    color: #fff; font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 600;
+    background: linear-gradient(135deg, #7C6FCD 0%, #9E70C0 35%, #C056A0 65%, #D06888 100%);
+    background-size: 200% 200%;
+    box-shadow: 0 6px 24px rgba(192,86,160,0.36);
+    transition: all .25s; position: relative; overflow: hidden;
+    animation: btnPulse 5s ease infinite;
+  }
+  @keyframes btnPulse { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .mc-btn-submit::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.16),transparent);
+    opacity:0; transition:opacity .2s;
+  }
+  .mc-btn-submit:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(192,86,160,0.44); }
+  .mc-btn-submit:hover::after { opacity:1; }
+  .mc-btn-submit:active { transform:translateY(0); }
+
+  .mc-btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 14px 22px; border-radius: var(--r-md);
+    background: rgba(255,255,255,0.48); color: var(--ts);
+    border: 1.5px solid rgba(124,111,205,0.18); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 500;
+    backdrop-filter: blur(8px); transition: all .2s;
+  }
+  .mc-btn-ghost:hover { background: rgba(255,255,255,0.82); color: var(--tp); border-color: rgba(124,111,205,0.32); }
+
+  /* ── Right sidebar ── */
+  .mc-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .mc-info-card {
+    border-radius: var(--r-lg); padding: 22px 24px;
+    animation: cardIn .6s cubic-bezier(.22,.68,0,1.18) .12s both;
+  }
+  .mc-info-title {
+    font-family:'Fraunces',serif; font-weight:400; font-size:.98rem;
+    color:var(--tp); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+
+  /* Emotion map in sidebar */
+  .mc-emo-map { display: flex; flex-direction: column; gap: 10px; }
+  .mc-emo-row { display: flex; align-items: center; gap: 10px; }
+  .mc-emo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mc-emo-key { font-size: .8rem; font-weight: 600; color: var(--tp); width: 68px; flex-shrink: 0; }
+  .mc-emo-val { font-size: .75rem; color: var(--tm); line-height: 1.4; flex: 1; }
+  .mc-emo-bar-bg { width: 60px; height: 4px; border-radius: 20px; background: rgba(0,0,0,0.07); overflow: hidden; flex-shrink: 0; }
+  .mc-emo-bar    { height: 100%; border-radius: 20px; }
+
+  /* Recent suggestions */
+  .mc-recent { display: flex; flex-direction: column; gap: 8px; }
+  .mc-rec-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: rgba(255,255,255,0.38); border: 1px solid rgba(255,255,255,0.6);
+    transition: background .18s;
+  }
+  .mc-rec-item:hover { background: rgba(255,255,255,0.6); }
+  .mc-rec-icon { font-size: 1.1rem; flex-shrink: 0; }
+  .mc-rec-title { font-size: .8rem; font-weight: 600; color: var(--tp); }
+  .mc-rec-meta  { font-size: .7rem; color: var(--tm); margin-top: 1px; }
+  .mc-rec-badge {
+    margin-left: auto; font-size: .65rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 20px; flex-shrink: 0;
+  }
+
+  /* Stats */
+  .mc-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    animation: cardIn .6s cubic-bezier(.22,.68,0,1.18) .22s both;
+  }
+  .mc-stat { border-radius: var(--r-md); padding: 14px 12px; text-align: center; }
+  .mc-stat-val { font-family:'Fraunces',serif; font-size:1.35rem; font-weight:400; color:var(--tp); line-height:1; }
+  .mc-stat-lbl { font-size:.68rem; color:var(--tm); margin-top:3px; }
+
+  .req { color: var(--ar); margin-left: 2px; }
+
+  /* ── Dynamic theming based on type ── */
+  .themed-movie .mc-input:focus, .themed-movie .mc-select:focus {
+    border-color: var(--movie-c); box-shadow: 0 0 0 4px rgba(91,127,212,0.1);
+  }
+  .themed-movie .mc-input-wrap:focus-within .mc-iico { color: var(--movie-c); }
+  .themed-song .mc-input:focus, .themed-song .mc-select:focus {
+    border-color: var(--song-c); box-shadow: 0 0 0 4px rgba(192,86,160,0.1);
+  }
+  .themed-song .mc-input-wrap:focus-within .mc-iico { color: var(--song-c); }
+
+  @media (max-width: 800px) {
+    .mc-layout { grid-template-columns: 1fr; }
+    .mc-sidebar { display: none; }
+    .mc-header, .mc-body { padding-left: 22px; padding-right: 22px; }
+    .mc-emotions { grid-template-columns: repeat(5,1fr); }
+  }
+</style>
+
+<div class="mc-wrap">
+  <div class="mc-mesh"></div>
+  <div class="mc-dots"></div>
+  <div class="mc-orb mc-orb-1"></div>
+  <div class="mc-orb mc-orb-2"></div>
+  <div class="mc-orb mc-orb-3"></div>
+  <div class="mc-orb mc-orb-4"></div>
+
+  <div class="mc-page">
+    <div class="mc-layout">
+
+      <!-- ── MAIN FORM ── -->
+      <div class="mc-card glass" id="mainCard">
+        <div class="mc-bar"></div>
+
+        <div class="mc-header">
+          <div class="mc-hrow">
+            <div class="mc-hicon type-movie" id="headerIcon">✨</div>
+            <div>
+              <div class="mc-htitle">Add Suggestion</div>
+              <div class="mc-hsub" id="headerSub">Curate emotion-based content that supports user wellbeing</div>
+            </div>
+          </div>
+          <div class="mc-crumb">
+            <a href="/myapp/adminhome_get/">Home</a>
+            <span class="mc-crumb-sep">›</span>
+            <a href="/myapp/viewsuggestions/">Suggestions</a>
+            <span class="mc-crumb-sep">›</span>
+            <span>Add New</span>
+          </div>
+        </div>
+
+        <div class="mc-body" id="formBody">
+          <form action="/myapp/addsuggestions_post/" method="post" enctype="multipart/form-data" id="suggestForm">
+            {% csrf_token %}
+
+            <!-- Hidden selects for Django -->
+            <select name="suggestions" id="suggHidden" style="display:none">
+              <option value="Movies">Movies</option>
+              <option value="Songs">Songs</option>
+            </select>
+            <select name="emotion" id="emotionHidden" style="display:none">
+              <option value="Sadness">Sadness</option>
+              <option value="Happy">Happy</option>
+              <option value="Anxiety">Anxiety</option>
+              <option value="Angry">Angry</option>
+              <option value="Neutral">Neutral</option>
+            </select>
+
+            <!-- ── Step 1: Type ── -->
+            <div class="mc-section">Content Type</div>
+            <div class="mc-field">
+              <div class="mc-label-row">
+                <label class="mc-label">Suggestion Type <span class="req">*</span></label>
+                <span class="mc-badge" id="typeBadge">Required</span>
+              </div>
+              <div class="mc-type-toggle">
+                <label class="mc-type-card t-movie" id="card-Movies">
+                  <input type="radio" name="_type_ui" value="Movies">
+                  <span class="mc-type-check">✓</span>
+                  <span class="mc-type-emoji">🎬</span>
+                  <span class="mc-type-name">Movie</span>
+                  <span class="mc-type-desc">Films &amp; documentaries for emotional regulation</span>
+                </label>
+                <label class="mc-type-card t-song" id="card-Songs">
+                  <input type="radio" name="_type_ui" value="Songs">
+                  <span class="mc-type-check">✓</span>
+                  <span class="mc-type-emoji">🎵</span>
+                  <span class="mc-type-name">Song</span>
+                  <span class="mc-type-desc">Music tracks to shift mood &amp; restore calm</span>
+                </label>
+              </div>
+              <div class="mc-hint" id="typeHint">Select the type of content you want to recommend</div>
+            </div>
+
+            <!-- ── Step 2: Emotion ── -->
+            <div class="mc-section" style="margin-top:8px">Target Emotion</div>
+            <div class="mc-field">
+              <div class="mc-label-row">
+                <label class="mc-label">Emotional State <span class="req">*</span></label>
+                <span class="mc-badge green">Wellness Focus</span>
+              </div>
+              <div class="mc-emotions">
+                <label class="mc-emo" id="emo-Sadness">
+                  <input type="radio" name="_emo_ui" value="Sadness">
+                  <span class="mc-emo-check">✓</span>
+                  <span class="mc-emo-emoji">😢</span>
+                  <span class="mc-emo-name">Sadness</span>
+                </label>
+                <label class="mc-emo" id="emo-Happy">
+                  <input type="radio" name="_emo_ui" value="Happy">
+                  <span class="mc-emo-check">✓</span>
+                  <span class="mc-emo-emoji">😄</span>
+                  <span class="mc-emo-name">Happy</span>
+                </label>
+                <label class="mc-emo" id="emo-Anxiety">
+                  <input type="radio" name="_emo_ui" value="Anxiety">
+                  <span class="mc-emo-check">✓</span>
+                  <span class="mc-emo-emoji">😰</span>
+                  <span class="mc-emo-name">Anxiety</span>
+                </label>
+                <label class="mc-emo" id="emo-Angry">
+                  <input type="radio" name="_emo_ui" value="Angry">
+                  <span class="mc-emo-check">✓</span>
+                  <span class="mc-emo-emoji">😤</span>
+                  <span class="mc-emo-name">Anger</span>
+                </label>
+                <label class="mc-emo" id="emo-Neutral">
+                  <input type="radio" name="_emo_ui" value="Neutral">
+                  <span class="mc-emo-check">✓</span>
+                  <span class="mc-emo-emoji">😌</span>
+                  <span class="mc-emo-name">Neutral</span>
+                </label>
+              </div>
+              <div class="mc-hint" id="emoHint">Choose which emotional state this content will be recommended for</div>
+            </div>
+
+            <!-- ── Step 3: Details ── -->
+            <div class="mc-section" style="margin-top:8px">Content Details</div>
+
+            <!-- Name -->
+            <div class="mc-field">
+              <div class="mc-label-row">
+                <label class="mc-label" for="nameInput">Content Title <span class="req">*</span></label>
+                <span class="mc-badge blue" id="nameBadge">Title</span>
+              </div>
+              <div class="mc-input-wrap">
+                <span class="mc-iico" id="nameIcon">🎬</span>
+                <input type="text" id="nameInput" class="mc-input" name="name"
+                       placeholder="e.g. Inside Out (2015)"
+                       autocomplete="off" required>
+              </div>
+              <div class="mc-hint" id="nameHint">Enter the exact title of the movie or song</div>
+            </div>
+
+            <!-- Link -->
+            <div class="mc-field">
+              <div class="mc-label-row">
+                <label class="mc-label" for="linkInput">External Link <span class="req">*</span></label>
+                <span class="mc-badge rose">URL</span>
+              </div>
+              <div class="mc-link-row">
+                <div class="mc-input-wrap">
+                  <span class="mc-iico">🔗</span>
+                  <input type="text" id="linkInput" class="mc-input" name="link"
+                         placeholder="https://www.youtube.com/watch?v=…"
+                         autocomplete="off" required
+                         oninput="handleLinkInput(this)">
+                </div>
+              </div>
+              <div class="mc-link-preview" id="linkPreview">
+                <span class="mc-link-preview-ico">🌐</span>
+                <span class="mc-link-preview-url" id="linkPreviewUrl"></span>
+                <a class="mc-link-open" id="linkOpenBtn" href="#" target="_blank" rel="noopener">Open ↗</a>
+              </div>
+              <div class="mc-hint" id="linkHint">Paste the streaming or resource link for this content</div>
+            </div>
+
+            <div class="mc-div"></div>
+
+            <div class="mc-actions">
+              <button type="submit" class="mc-btn-submit" id="submitBtn">
+                <span id="submitIcon">✨</span>
+                <span id="submitLabel">Add Suggestion</span>
+              </button>
+              <button type="button" class="mc-btn-ghost" onclick="resetAll()">↺ Clear</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- ── SIDEBAR ── -->
+      <div class="mc-sidebar">
+
+        <!-- Emotion guide -->
+        <div class="mc-info-card glass">
+          <div class="mc-info-title">🧠 Emotion Guide</div>
+          <div class="mc-emo-map">
+            <div class="mc-emo-row">
+              <div class="mc-emo-dot" style="background:#7BA7D4"></div>
+              <div class="mc-emo-key">Sadness</div>
+              <div class="mc-emo-val">Uplifting films, soothing melodies</div>
+              <div class="mc-emo-bar-bg"><div class="mc-emo-bar" style="width:72%;background:#7BA7D4"></div></div>
+            </div>
+            <div class="mc-emo-row">
+              <div class="mc-emo-dot" style="background:#D4A848"></div>
+              <div class="mc-emo-key">Happy</div>
+              <div class="mc-emo-val">Energetic, celebratory content</div>
+              <div class="mc-emo-bar-bg"><div class="mc-emo-bar" style="width:88%;background:#D4A848"></div></div>
+            </div>
+            <div class="mc-emo-row">
+              <div class="mc-emo-dot" style="background:#D48B50"></div>
+              <div class="mc-emo-key">Anxiety</div>
+              <div class="mc-emo-val">Calm, grounding, slow-paced</div>
+              <div class="mc-emo-bar-bg"><div class="mc-emo-bar" style="width:60%;background:#D48B50"></div></div>
+            </div>
+            <div class="mc-emo-row">
+              <div class="mc-emo-dot" style="background:#E8839A"></div>
+              <div class="mc-emo-key">Anger</div>
+              <div class="mc-emo-val">Cathartic release, de-escalating</div>
+              <div class="mc-emo-bar-bg"><div class="mc-emo-bar" style="width:52%;background:#E8839A"></div></div>
+            </div>
+            <div class="mc-emo-row">
+              <div class="mc-emo-dot" style="background:#48A97A"></div>
+              <div class="mc-emo-key">Neutral</div>
+              <div class="mc-emo-val">Engaging, balancing, motivating</div>
+              <div class="mc-emo-bar-bg"><div class="mc-emo-bar" style="width:65%;background:#48A97A"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="mc-stats">
+          <div class="mc-stat glass">
+            <div class="mc-stat-val">142</div>
+            <div class="mc-stat-lbl">Total Movies</div>
+          </div>
+          <div class="mc-stat glass">
+            <div class="mc-stat-val">289</div>
+            <div class="mc-stat-lbl">Total Songs</div>
+          </div>
+          <div class="mc-stat glass">
+            <div class="mc-stat-val">4.7★</div>
+            <div class="mc-stat-lbl">Avg Rating</div>
+          </div>
+          <div class="mc-stat glass">
+            <div class="mc-stat-val">8.2K</div>
+            <div class="mc-stat-lbl">Plays Today</div>
+          </div>
+        </div>
+
+        <!-- Recent suggestions -->
+        <div class="mc-info-card glass" style="animation-delay:.2s">
+          <div class="mc-info-title">🕐 Recently Added</div>
+          <div class="mc-recent">
+            <div class="mc-rec-item">
+              <span class="mc-rec-icon">🎬</span>
+              <div>
+                <div class="mc-rec-title">Soul (2020)</div>
+                <div class="mc-rec-meta">Movie · Sadness</div>
+              </div>
+              <span class="mc-rec-badge" style="background:rgba(107,167,212,0.15);color:#4587D0">Sadness</span>
+            </div>
+            <div class="mc-rec-item">
+              <span class="mc-rec-icon">🎵</span>
+              <div>
+                <div class="mc-rec-title">Weightless — Marconi Union</div>
+                <div class="mc-rec-meta">Song · Anxiety</div>
+              </div>
+              <span class="mc-rec-badge" style="background:rgba(212,139,80,0.12);color:#C07038">Anxiety</span>
+            </div>
+            <div class="mc-rec-item">
+              <span class="mc-rec-icon">🎬</span>
+              <div>
+                <div class="mc-rec-title">Inside Out (2015)</div>
+                <div class="mc-rec-meta">Movie · Happy</div>
+              </div>
+              <span class="mc-rec-badge" style="background:rgba(212,168,72,0.12);color:#B8840A">Happy</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Type toggle ──
+  const typeCards   = document.querySelectorAll('.mc-type-card');
+  const suggHidden  = document.getElementById('suggHidden');
+  const headerIcon  = document.getElementById('headerIcon');
+  const headerSub   = document.getElementById('headerSub');
+  const typeBadge   = document.getElementById('typeBadge');
+  const typeHint    = document.getElementById('typeHint');
+  const nameIcon    = document.getElementById('nameIcon');
+  const nameHint    = document.getElementById('nameHint');
+  const nameBadge   = document.getElementById('nameBadge');
+  const submitIcon  = document.getElementById('submitIcon');
+  const submitLabel = document.getElementById('submitLabel');
+  const nameInput   = document.getElementById('nameInput');
+  const formBody    = document.getElementById('formBody');
+
+  const typeConfig = {
+    Movies: {
+      icon:'🎬', sub:'Curate therapeutic films that support emotional healing',
+      badge:'Movie', badgeClass:'movie',
+      nameIcon:'🎬', namePlaceholder:'e.g. Inside Out (2015)', nameHint:'Movie title shown to the user in recommendations',
+      submitIcon:'🎬', submitLabel:'Add Movie', barGrad:'linear-gradient(135deg,#5B7FD4,#4587D0)',
+    },
+    Songs: {
+      icon:'🎵', sub:'Curate music tracks that shift mood and restore calm',
+      badge:'Song', badgeClass:'song',
+      nameIcon:'🎵', namePlaceholder:'e.g. Weightless — Marconi Union', nameHint:'Song title + artist shown in the playlist',
+      submitIcon:'🎵', submitLabel:'Add Song', barGrad:'linear-gradient(135deg,#C056A0,#E8839A)',
+    },
+  };
+
+  typeCards.forEach(card => {
+    card.addEventListener('click', () => {
+      typeCards.forEach(c => c.className = c.className.replace(/\bsel-\w+/g,'').trim());
+      const val = card.querySelector('input').value;
+      card.classList.add('sel-' + val.toLowerCase());
+      suggHidden.value = val; suggHidden.dataset.set = '1';
+      const cfg = typeConfig[val];
+      headerIcon.textContent = cfg.icon;
+      headerIcon.className   = 'mc-hicon type-' + val.toLowerCase();
+      headerSub.textContent  = cfg.sub;
+      typeBadge.textContent  = cfg.badge;
+      typeBadge.className    = 'mc-badge ' + cfg.badgeClass;
+      nameIcon.textContent   = cfg.nameIcon;
+      nameInput.placeholder  = cfg.namePlaceholder;
+      nameHint.textContent   = cfg.nameHint;
+      nameBadge.textContent  = cfg.badge;
+      submitIcon.textContent = cfg.submitIcon;
+      submitLabel.textContent= cfg.submitLabel;
+      typeHint.textContent   = '✓ ' + val + ' selected — fill in the details below';
+      typeHint.style.color   = val === 'Songs' ? 'var(--song-c)' : 'var(--movie-c)';
+      // theme form focus colors
+      formBody.className = 'mc-body themed-' + val.toLowerCase();
+    });
+  });
+
+  // ── Emotion cards ──
+  const emoCards    = document.querySelectorAll('.mc-emo');
+  const emotionHid  = document.getElementById('emotionHidden');
+  const emoHint     = document.getElementById('emoHint');
+  const emoLabels   = {Sadness:'Sadness',Happy:'Happy',Anxiety:'Anxiety',Angry:'Angry',Neutral:'Neutral'};
+  const emoColors   = {Sadness:'#4587D0',Happy:'#B8840A',Anxiety:'#C07038',Angry:'var(--ar)',Neutral:'var(--ag)'};
+
+  emoCards.forEach(card => {
+    card.addEventListener('click', () => {
+      emoCards.forEach(c => c.className = c.className.replace(/\bsel-\w+/g,'').trim());
+      const val = card.querySelector('input').value;
+      card.classList.add('sel-' + val.toLowerCase());
+      emotionHid.value = val; emotionHid.dataset.set = '1';
+      emoHint.textContent = '✓ Targeted at users experiencing "' + emoLabels[val] + '"';
+      emoHint.style.color = emoColors[val] || 'var(--ag)';
+    });
+  });
+
+  // ── Link preview ──
+  const linkInput   = document.getElementById('linkInput');
+  const linkPreview = document.getElementById('linkPreview');
+  const linkPrevUrl = document.getElementById('linkPreviewUrl');
+  const linkOpenBtn = document.getElementById('linkOpenBtn');
+
+  function handleLinkInput(inp) {
+    const v = inp.value.trim();
+    if (v.startsWith('http://') || v.startsWith('https://')) {
+      linkPrevUrl.textContent = v;
+      linkOpenBtn.href = v;
+      linkPreview.classList.add('show');
+    } else {
+      linkPreview.classList.remove('show');
+    }
+  }
+
+  // ── Validation ──
+  document.getElementById('suggestForm').addEventListener('submit', e => {
+    if (!suggHidden.dataset.set) {
+      e.preventDefault();
+      document.getElementById('typeHint').textContent = '⚠️ Please select a content type (Movie or Song)';
+      document.getElementById('typeHint').style.color = 'var(--ar)';
+      document.querySelectorAll('.mc-type-card')[0].scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if (!emotionHid.dataset.set) {
+      e.preventDefault();
+      emoHint.textContent = '⚠️ Please select a target emotion';
+      emoHint.style.color = 'var(--ar)';
+      emoCards[0].scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+
+  // ── Reset ──
+  function resetAll() {
+    document.getElementById('suggestForm').reset();
+    typeCards.forEach(c => c.className = c.className.replace(/\bsel-\w+/g,'').trim());
+    emoCards.forEach(c => c.className = c.className.replace(/\bsel-\w+/g,'').trim());
+    suggHidden.value = ''; suggHidden.removeAttribute('data-set');
+    emotionHid.value = ''; emotionHid.removeAttribute('data-set');
+    document.getElementById('typeHint').textContent = 'Select the type of content you want to recommend';
+    document.getElementById('typeHint').style.color = '';
+    emoHint.textContent = 'Choose which emotional state this content will be recommended for';
+    emoHint.style.color = '';
+    linkPreview.classList.remove('show');
+    headerIcon.textContent = '✨';
+    headerIcon.className = 'mc-hicon type-movie';
+    headerSub.textContent = 'Curate emotion-based content that supports user wellbeing';
+    typeBadge.textContent = 'Required'; typeBadge.className = 'mc-badge';
+    submitIcon.textContent = '✨'; submitLabel.textContent = 'Add Suggestion';
+    formBody.className = 'mc-body';
+  }
+</script>
+
+{% endblock %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Add Suggestion</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{# #}
+{#</head>#}
+{#{% extends 'adminhome.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#  <div class="container">#}
+{#    <h2 class="mb-4">Add Suggestion</h2>#}
+{#    <form action="/myapp/addsuggestions_post/" method="post" enctype="multipart/form-data">#}
+{#        {% csrf_token %}#}
+{##}
+{#        <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Suggestion</label>#}
+{#        <div class="col-sm-8">#}
+{#            <select name="suggestions" class="form-control">#}
+{#                <option value="Movies">Movies</option>#}
+{#                <option value="Songs">Songs</option>#}
+{#            </select>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#        <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Emotion</label>#}
+{#        <div class="col-sm-8">#}
+{#            <select name="emotion" class="form-control">#}
+{#                <option value="Saddness">Saddness</option>#}
+{#                <option value="Happy">Happy</option>#}
+{#                <option value="Anxiety">Anxiety</option>#}
+{#                <option value="Angry">Angry</option>#}
+{#                <option value="Neutral">Neutral</option>#}
+{#            </select>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <div class="row mb-3">#}
+{#        <label for="title" class="col-sm-4 ">Enter file name</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="name" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{##}
+{##}
+{#      <div class="row mb-3">#}
+{#        <label for="photo" class="col-sm-4 ">Upload link</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="link" accept="video/*" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{##}
+{#      <div class="row mb-3">#}
+{#        <div class="offset-sm-4 col-sm-8">#}
+{#          <button type="submit" class="btn btn-primary">Add</button>#}
+{#        </div>#}
+{#      </div>#}
+{#    </form>#}
+{#  </div>#}
+{#  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#{% endblock %}#}
+{#</html>#}
